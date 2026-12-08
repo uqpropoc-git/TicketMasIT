@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IT Helpdesk & Ticketing</title>
+  <title>IT Helpdesk & Ticketing PWA</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#18191C" />
 
@@ -46,11 +46,18 @@
 </head>
 <body class="bg-surface dark:bg-zinc-950 text-slate-800 dark:text-slate-100 antialiased selection:bg-teal-600 selection:text-white">
 
-  <!-- LOGIN MODAL (LANGSUNG KE DATABASE SPREADSHEET) -->
+  <!-- HALAMAN UTAMA LOGIN (HANYA USERNAME & PASSWORD) -->
   <div x-show="!currentUser" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-slate-900 via-teal-950 to-zinc-900 p-4">
-    <div class="w-full max-w-md rounded-3xl bg-white/95 dark:bg-zinc-900 p-8 shadow-2xl border border-white/20 backdrop-blur-xl">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 rounded-xl bg-tealCard flex items-center justify-center text-white font-bold text-xl">S</div>
+    <div class="relative w-full max-w-md rounded-3xl bg-white/95 dark:bg-zinc-900 p-8 shadow-2xl border border-white/20 backdrop-blur-xl">
+      
+      <!-- Tombol Pengaturan API Tersembunyi di Pojok Kanan Atas -->
+      <button @click="showApiModal = true" title="Konfigurasi URL Google Apps Script"
+        class="absolute top-6 right-6 p-2 rounded-xl text-slate-400 hover:text-tealCard hover:bg-slate-100 dark:hover:bg-zinc-800 transition">
+        <i data-lucide="settings" class="w-4 h-4"></i>
+      </button>
+
+      <div class="flex items-center gap-3 mb-7">
+        <div class="w-11 h-11 rounded-2xl bg-tealCard flex items-center justify-center text-white font-bold text-xl shadow-md">S</div>
         <div>
           <h1 class="text-xl font-bold tracking-tight">Support Pages</h1>
           <p class="text-xs text-slate-500">IT Helpdesk & Ticketing System</p>
@@ -59,27 +66,22 @@
 
       <form @submit.prevent="login()" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Google Apps Script Web App URL</label>
-          <input type="url" x-model="apiUrl" required placeholder="https://script.google.com/macros/s/.../exec"
-            class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3.5 py-2.5 text-xs" />
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Username</label>
+          <input type="text" x-model="loginForm.username" required autocomplete="username" placeholder="Masukkan username"
+            class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-tealCard" />
         </div>
         <div>
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Username</label>
-          <input type="text" x-model="loginForm.username" required placeholder="Masukkan username dari sheet Users"
-            class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3.5 py-2.5 text-sm" />
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Password</label>
+          <input type="password" x-model="loginForm.password" required autocomplete="current-password" placeholder="Masukkan password"
+            class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-tealCard" />
         </div>
-        <div>
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Password</label>
-          <input type="password" x-model="loginForm.password" required placeholder="Masukkan password"
-            class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3.5 py-2.5 text-sm" />
-        </div>
-        <button type="submit" :disabled="loggingIn" class="w-full rounded-xl bg-sidebar hover:bg-tealCard text-white font-semibold py-3 text-sm transition shadow-lg">
-          <span x-show="!loggingIn">Masuk ke Workspace</span>
+        <button type="submit" :disabled="loggingIn" class="w-full rounded-xl bg-sidebar hover:bg-tealCard text-white font-semibold py-3 text-sm transition shadow-lg mt-2">
+          <span x-show="!loggingIn">Login</span>
           <span x-show="loggingIn">Memverifikasi...</span>
         </button>
       </form>
 
-      <div class="mt-6 pt-4 border-t border-slate-200/70 dark:border-zinc-800 text-center text-[11px] text-slate-400">
+      <div class="mt-7 pt-4 border-t border-slate-200/70 dark:border-zinc-800 text-center text-[11px] text-slate-400">
         &copy; <span x-text="currentYear"></span> All Rights Reserved. Created with ❤️ by UQ
       </div>
     </div>
@@ -805,12 +807,15 @@
       </div>
       <div class="flex justify-end gap-2">
         <button @click="showApiModal = false" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 font-semibold">Tutup</button>
-        <button @click="saveApiConfig()" class="px-4 py-2 rounded-xl bg-tealCard text-white font-semibold">Simpan & Muat Data</button>
+        <button @click="saveApiConfig()" class="px-4 py-2 rounded-xl bg-tealCard text-white font-semibold">Simpan</button>
       </div>
     </div>
   </div>
 
   <script>
+    // TEMPEL URL WEB APP GOOGLE APPS SCRIPT ANDA DI BAWAH INI:
+    const DEFAULT_GAS_API_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_DEPLOYMENT_ID_ANDA/exec';
+
     function helpdeskApp() {
       return {
         darkMode: false,
@@ -823,7 +828,7 @@
         showApiModal: false,
         deferredPrompt: null,
         currentYear: new Date().getFullYear(),
-        apiUrl: localStorage.getItem('gas_api_url') || '',
+        apiUrl: localStorage.getItem('gas_api_url') || (DEFAULT_GAS_API_URL.includes('GANTI_DENGAN') ? '' : DEFAULT_GAS_API_URL),
         currentUser: JSON.parse(localStorage.getItem('helpdesk_user') || 'null'),
         loginForm: { username: '', password: '' },
         searchQuery: '',
@@ -874,7 +879,11 @@
 
         async login() {
           if (!this.apiUrl.trim()) {
-            Swal.fire({ icon: 'warning', title: 'URL API Kosong', text: 'Masukkan URL Web App Google Apps Script terlebih dahulu.' });
+            Swal.fire({
+              icon: 'warning',
+              title: 'URL API Belum Diatur',
+              text: 'Klik ikon pengaturan (⚙️) di pojok kanan atas untuk memasukkan URL Google Apps Script.'
+            });
             return;
           }
 
@@ -926,7 +935,9 @@
         saveApiConfig() {
           localStorage.setItem('gas_api_url', this.apiUrl.trim());
           this.showApiModal = false;
-          this.loadTickets();
+          if (this.currentUser) {
+            this.loadTickets();
+          }
           Swal.fire({ icon: 'success', title: 'URL API Tersimpan', timer: 1500, showConfirmButton: false });
         },
 
