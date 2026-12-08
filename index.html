@@ -41,7 +41,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
   <style>
-    /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.4); border-radius: 9999px; }
@@ -50,7 +49,7 @@
 </head>
 <body class="bg-surface dark:bg-zinc-950 text-slate-800 dark:text-slate-100 antialiased selection:bg-teal-600 selection:text-white">
 
-  <!-- LOGIN MODAL (Jika belum login) -->
+  <!-- LOGIN MODAL -->
   <div x-show="!currentUser" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-slate-900 via-teal-950 to-zinc-900 p-4">
     <div class="w-full max-w-md rounded-3xl bg-white/95 dark:bg-zinc-900 p-8 shadow-2xl border border-white/20 backdrop-blur-xl">
       <div class="flex items-center gap-3 mb-6">
@@ -65,9 +64,9 @@
         <div>
           <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Pilih Role Demo / Akun</label>
           <select x-model="loginForm.rolePreset" @change="applyRolePreset()" class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3.5 py-2.5 text-sm">
-            <option value="Teknisi">IT Administrator / Teknisi</option>
-            <option value="Admin">Admin / Admin</option>
-            <option value="User">End User / Karyawan</option>
+            <option value="Teknisi">IT Support / Teknisi (Antoine Cooper)</option>
+            <option value="Admin">Admin / IT Manager (Michael Admin)</option>
+            <option value="User">End User / Karyawan (Charlotte Larue)</option>
           </select>
         </div>
         <div>
@@ -85,19 +84,17 @@
     </div>
   </div>
 
-  <!-- MAIN APPLICATION SHELL (3-Column Architecture sesuai Referensi) -->
+  <!-- MAIN APPLICATION SHELL (3-Column Architecture) -->
   <div x-show="currentUser" x-cloak class="flex h-screen overflow-hidden">
 
-    <!-- COLUMN 1: LEFT SIDEBAR (Dark Charcoal #18191C) -->
+    <!-- COLUMN 1: LEFT SIDEBAR -->
     <aside class="hidden md:flex w-64 flex-col justify-between bg-sidebar text-slate-300 p-5 shrink-0">
       <div>
-        <!-- Brand Logo -->
         <div class="flex items-center gap-3 px-2 mb-8">
           <div class="w-8 h-8 rounded-lg bg-white text-sidebar flex items-center justify-center font-extrabold text-lg">S</div>
           <span class="text-white font-bold text-lg tracking-tight">any support</span>
         </div>
 
-        <!-- Navigation Menu -->
         <nav class="space-y-1.5">
           <button @click="activeNav = 'dashboard'; renderCharts()"
             :class="activeNav === 'dashboard' ? 'bg-white/10 text-white font-semibold' : 'hover:bg-white/5 text-slate-400'"
@@ -138,9 +135,7 @@
         </nav>
       </div>
 
-      <!-- Bottom Card (Referensi Lampiran 2 & 3) -->
       <div class="space-y-3">
-        <!-- PWA Install Prompt Button -->
         <button x-show="deferredPrompt" @click="installPWA()" class="w-full flex items-center justify-center gap-2 rounded-xl bg-tealCard text-white py-2.5 text-xs font-semibold hover:opacity-90 transition">
           <i data-lucide="download" class="w-4 h-4"></i> Install App (PWA)
         </button>
@@ -156,9 +151,9 @@
       </div>
     </aside>
 
-    <!-- COLUMN 2: CENTER WORKSPACE (Tickets List / Dashboard / Kanban) -->
+    <!-- COLUMN 2: CENTER WORKSPACE -->
     <main class="flex-1 flex flex-col min-w-0 bg-surface dark:bg-zinc-950 overflow-y-auto pb-20 md:pb-6">
-      
+
       <!-- Top Header Bar -->
       <header class="sticky top-0 z-20 flex items-center justify-between gap-4 bg-surface/90 dark:bg-zinc-950/90 backdrop-blur-md px-6 py-4 border-b border-slate-200/70 dark:border-zinc-800">
         <div class="flex items-center gap-3">
@@ -169,26 +164,22 @@
         </div>
 
         <div class="flex items-center gap-2.5">
-          <!-- Search Input -->
           <div class="relative hidden sm:block">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
             <input type="text" x-model="searchQuery" placeholder="Cari tiket, ID, pelapor..."
               class="pl-9 pr-4 py-2 rounded-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs w-56 focus:outline-none focus:ring-2 focus:ring-tealCard" />
           </div>
 
-          <!-- Create Ticket Quick Button -->
           <button @click="openNewTicketModal()" class="inline-flex items-center gap-1.5 rounded-full bg-tealCard text-white px-4 py-2 text-xs font-semibold hover:opacity-90 transition shadow-sm">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
             <span>Tiket Baru</span>
           </button>
 
-          <!-- Dark Mode Toggle -->
           <button @click="darkMode = !darkMode" class="p-2 rounded-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100">
             <i data-lucide="moon" x-show="!darkMode" class="w-4 h-4"></i>
             <i data-lucide="sun" x-show="darkMode" class="w-4 h-4"></i>
           </button>
 
-          <!-- User Profile Pill -->
           <div @click="logout()" title="Klik untuk ganti akun" class="cursor-pointer flex items-center gap-2 pl-2 pr-3 py-1 rounded-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800">
             <img :src="currentUser?.avatar" class="w-7 h-7 rounded-full object-cover" />
             <div class="hidden lg:block text-left">
@@ -199,10 +190,9 @@
         </div>
       </header>
 
-      <!-- VIEW 1: SUPPORT REQUESTS (Referensi Utama Lampiran 3) -->
+      <!-- VIEW 1: SUPPORT REQUESTS -->
       <div x-show="activeNav === 'requests'" class="p-6 space-y-6">
-        
-        <!-- Priority Cards Carousel ("From priority accounts") -->
+
         <div>
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200">
@@ -220,14 +210,12 @@
             </div>
           </div>
 
-          <!-- Skeleton Loading -->
           <div x-show="loading" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="h-36 rounded-2xl bg-slate-200 dark:bg-zinc-800 animate-pulse"></div>
             <div class="h-36 rounded-2xl bg-slate-200 dark:bg-zinc-800 animate-pulse"></div>
             <div class="h-36 rounded-2xl bg-slate-200 dark:bg-zinc-800 animate-pulse"></div>
           </div>
 
-          <!-- Colored Cards Grid (Teal, Coral, Mustard sesuai referensi) -->
           <div x-show="!loading" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
             <template x-for="(ticket, idx) in priorityTickets" :key="ticket.Ticket_ID">
               <div @click="selectTicket(ticket)"
@@ -251,7 +239,7 @@
                   <div class="flex items-center gap-3">
                     <span class="inline-flex items-center gap-1">
                       <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
-                      <span x-text="(ticket.messages?.length || 1)"></span>
+                      <span x-text="(ticket.messages?.length || 0)"></span>
                     </span>
                     <span x-show="ticket.Remote_ID" class="inline-flex items-center gap-1 font-semibold">
                       <i data-lucide="monitor" class="w-3.5 h-3.5"></i> Remote
@@ -264,7 +252,7 @@
           </div>
         </div>
 
-        <!-- Section: Assigned, in progress -->
+        <!-- Assigned, in progress -->
         <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-slate-200/70 dark:border-zinc-800 shadow-sm">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-sm font-bold">Assigned, in progress (<span x-text="inProgressTickets.length"></span>)</h3>
@@ -305,7 +293,7 @@
           </div>
         </div>
 
-        <!-- Section: New / Open & Resolved Tickets -->
+        <!-- Semua Tiket Masuk & Riwayat -->
         <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-slate-200/70 dark:border-zinc-800 shadow-sm">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-sm font-bold">Semua Tiket Masuk & Riwayat (<span x-text="filteredTickets.length"></span>)</h3>
@@ -353,7 +341,7 @@
         </div>
       </div>
 
-      <!-- VIEW 2: DASHBOARD ANALYTICS (PRD 4.5 & Referensi Lampiran 2) -->
+      <!-- VIEW 2: DASHBOARD ANALYTICS -->
       <div x-show="activeNav === 'dashboard'" class="p-6 space-y-6">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="rounded-2xl bg-white dark:bg-zinc-900 p-5 border border-slate-200/70 dark:border-zinc-800">
@@ -390,7 +378,7 @@
         </div>
       </div>
 
-      <!-- VIEW 3: KANBAN BOARD (PRD 4.2) -->
+      <!-- VIEW 3: KANBAN BOARD -->
       <div x-show="activeNav === 'kanban'" class="p-6">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <template x-for="col in ['Open', 'In Progress', 'Pending', 'Resolved']" :key="col">
@@ -417,12 +405,12 @@
         </div>
       </div>
 
-      <!-- VIEW 4: REPORTS & EXPORT (PRD 4.5: SheetJS & jsPDF) -->
+      <!-- VIEW 4: REPORTS & EXPORT -->
       <div x-show="activeNav === 'reports'" class="p-6 space-y-5">
         <div class="rounded-2xl bg-white dark:bg-zinc-900 p-6 border border-slate-200/70 dark:border-zinc-800">
           <h3 class="text-base font-bold mb-1">Export Laporan Manajemen IT</h3>
           <p class="text-xs text-slate-500 mb-5">Unduh rekapitulasi tiket dalam format Excel (.xlsx) atau Dokumen Resmi PDF.</p>
-          
+
           <div class="flex flex-wrap items-end gap-4 mb-6">
             <div>
               <label class="block text-xs font-semibold mb-1">Filter Status</label>
@@ -444,191 +432,187 @@
       </div>
     </main>
 
-    <!-- COLUMN 3: RIGHT TICKET DETAIL & LIVE CHAT PANEL (Referensi Lampiran 3) -->
+    <!-- COLUMN 3: RIGHT TICKET DETAIL & LIVE CHAT PANEL -->
     <aside x-show="selectedTicket" x-cloak
       class="fixed inset-0 z-30 lg:static lg:z-auto w-full lg:w-[400px] xl:w-[430px] bg-white dark:bg-zinc-900 border-l border-slate-200/80 dark:border-zinc-800 flex flex-col shrink-0">
-      
-      <!-- Top User Header -->
-      <div class="p-5 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <img :src="'https://ui-avatars.com/api/?name=' + encodeURIComponent(selectedTicket?.Nama_Pelapor || 'User') + '&background=0F4C5C&color=fff'"
-            class="w-11 h-11 rounded-2xl object-cover shadow-sm" />
-          <div>
-            <h3 class="font-bold text-sm" x-text="selectedTicket?.Nama_Pelapor"></h3>
-            <p class="text-xs text-amber-600 font-medium flex items-center gap-1">
-              <span>★</span> <span x-text="selectedTicket?.Divisi + ' • ' + selectedTicket?.Urgensi + ' Priority'"></span>
-            </p>
-          </div>
-        </div>
-        <button @click="selectedTicket = null" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-zinc-800">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
 
-      <!-- 3 Sub-Tabs: Conversation | Information | Activity (Sesuai Referensi) -->
-      <div class="grid grid-cols-3 border-b border-slate-100 dark:border-zinc-800 text-xs font-semibold">
-        <button @click="detailTab = 'conversation'"
-          :class="detailTab === 'conversation' ? 'border-b-2 border-sidebar dark:border-white text-sidebar dark:text-white' : 'text-slate-400'"
-          class="py-3 flex items-center justify-center gap-1.5 transition">
-          <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Conversation
-        </button>
-        <button @click="detailTab = 'information'"
-          :class="detailTab === 'information' ? 'border-b-2 border-sidebar dark:border-white text-sidebar dark:text-white' : 'text-slate-400'"
-          class="py-3 flex items-center justify-center gap-1.5 transition">
-          <i data-lucide="info" class="w-3.5 h-3.5"></i> Information
-        </button>
-        <button @click="detailTab = 'activity'"
-          :class="detailTab === 'activity' ? 'border-b-2 border-sidebar dark:border-white text-sidebar dark:text-white' : 'text-slate-400'"
-          class="py-3 flex items-center justify-center gap-1.5 transition">
-          <i data-lucide="history" class="w-3.5 h-3.5"></i> Activity
-        </button>
-      </div>
-
-      <!-- TAB 1: CONVERSATION (Metadata Ringkas + Foto Lampiran + Live Chat) -->
-      <div x-show="detailTab === 'conversation'" class="flex-1 flex flex-col min-h-0">
-        
-        <!-- Ticket Summary & Attachment Box -->
-        <div class="p-4 bg-slate-50/80 dark:bg-zinc-950/50 border-b border-slate-100 dark:border-zinc-800 space-y-3">
-          <div class="flex items-center justify-between">
-            <h4 class="font-bold text-sm" x-text="selectedTicket?.Kategori + ' Issue'"></h4>
-            <span class="font-mono text-xs font-bold text-slate-400" x-text="'#' + selectedTicket?.Ticket_ID"></span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2 text-[11px]">
-            <div>
-              <span class="text-slate-400 block">Status</span>
-              <select x-model="selectedTicket.Status" @change="updateTicketStatus()"
-                :disabled="currentUser?.role === 'User'"
-                class="mt-0.5 font-semibold rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-2 py-1 text-xs">
-                <option value="Open">Open</option>
-                <option value="In Progress">In Progress</option>
-                <option value="Pending">Pending</option>
-                <option value="Resolved">Resolved</option>
-              </select>
-            </div>
-            <div>
-              <span class="text-slate-400 block">Assigned Teknisi</span>
-              <span class="font-semibold block mt-1" x-text="selectedTicket?.Teknisi || 'Menunggu Teknisi'"></span>
-            </div>
-          </div>
-
-          <!-- 1-CLICK REMOTE DESKTOP BUTTONS (PRD 4.3) -->
-          <div x-show="selectedTicket?.Remote_ID" class="pt-1">
-            <div class="flex items-center justify-between rounded-xl bg-tealCard/10 dark:bg-teal-900/30 border border-tealCard/20 p-2.5">
+      <template x-if="selectedTicket">
+        <div class="flex flex-col h-full">
+          <!-- Top User Header -->
+          <div class="p-5 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <img :src="'https://ui-avatars.com/api/?name=' + encodeURIComponent(selectedTicket.Nama_Pelapor || 'User') + '&background=0F4C5C&color=fff'"
+                class="w-11 h-11 rounded-2xl object-cover shadow-sm" />
               <div>
-                <p class="text-[10px] font-bold uppercase text-tealCard dark:text-teal-300" x-text="selectedTicket?.Remote_App + ' ID: ' + selectedTicket?.Remote_ID"></p>
-                <p class="text-[10px] text-slate-500">Klik untuk koneksi remote langsung</p>
-              </div>
-              <a :href="getRemoteUri(selectedTicket)"
-                class="inline-flex items-center gap-1.5 rounded-lg bg-tealCard text-white px-3 py-1.5 text-xs font-semibold hover:opacity-90 transition shadow-sm">
-                <i data-lucide="monitor-play" class="w-3.5 h-3.5"></i> Remote
-              </a>
-            </div>
-          </div>
-
-          <!-- Screenshot Preview (Jika ada) -->
-          <div x-show="selectedTicket?.Lampiran_URL" class="flex items-center gap-2">
-            <a :href="selectedTicket?.Lampiran_URL" target="_blank" class="group relative block w-16 h-14 rounded-xl overflow-hidden border border-slate-200">
-              <img :src="selectedTicket?.Lampiran_URL" class="w-full h-full object-cover group-hover:scale-105 transition" />
-            </a>
-            <div class="text-[11px] text-slate-500">
-              <p class="font-semibold text-slate-700 dark:text-slate-200">Lampiran Kendala</p>
-              <a :href="selectedTicket?.Lampiran_URL" target="_blank" class="text-tealCard underline">Lihat ukuran penuh</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- Chat Messages Stream -->
-        <div id="chatContainer" class="flex-1 overflow-y-auto p-4 space-y-3">
-          <!-- Initial Ticket Description as First Bubble -->
-          <div class="flex items-start gap-2.5">
-            <img :src="'https://ui-avatars.com/api/?name=' + encodeURIComponent(selectedTicket?.Nama_Pelapor || 'U') + '&background=D95D67&color=fff'" class="w-7 h-7 rounded-full mt-1" />
-            <div class="max-w-[80%]">
-              <span class="text-[10px] text-slate-400 block mb-0.5" x-text="selectedTicket?.Nama_Pelapor + ' • ' + formatTime(selectedTicket?.Timestamp)"></span>
-              <div class="rounded-2xl rounded-tl-none bg-slate-100 dark:bg-zinc-800 px-3.5 py-2.5 text-xs leading-relaxed" x-text="selectedTicket?.Deskripsi"></div>
-            </div>
-          </div>
-
-          <!-- Dynamic Chat Messages -->
-          <template x-for="(msg, index) in (selectedTicket?.messages || [])" :key="index">
-            <div :class="msg.sender === currentUser?.nama ? 'flex-row-reverse' : ''" class="flex items-start gap-2.5">
-              <img :src="'https://ui-avatars.com/api/?name=' + encodeURIComponent(msg.sender) + '&background=0F4C5C&color=fff'" class="w-7 h-7 rounded-full mt-1" />
-              <div :class="msg.sender === currentUser?.nama ? 'items-end' : 'items-start'" class="flex flex-col max-w-[80%]">
-                <span class="text-[10px] text-slate-400 mb-0.5" x-text="msg.sender + ' • ' + msg.time"></span>
-                <div :class="msg.sender === currentUser?.nama ? 'bg-tealCard text-white rounded-tr-none' : 'bg-slate-100 dark:bg-zinc-800 rounded-tl-none'"
-                  class="rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed" x-text="msg.text"></div>
+                <h3 class="font-bold text-sm" x-text="selectedTicket.Nama_Pelapor"></h3>
+                <p class="text-xs text-amber-600 font-medium flex items-center gap-1">
+                  <span>★</span> <span x-text="selectedTicket.Divisi + ' • ' + selectedTicket.Urgensi + ' Priority'"></span>
+                </p>
               </div>
             </div>
-          </template>
+            <button @click="selectedTicket = null" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-zinc-800">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
 
-          <!-- Rating Box jika status Resolved & Role User -->
-          <div x-show="selectedTicket?.Status === 'Resolved'" class="rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 p-3.5 text-center">
-            <p class="text-xs font-bold text-amber-800 dark:text-amber-300 mb-1">Tiket Telah Diselesaikan</p>
-            <p class="text-[11px] text-slate-500 mb-2" x-text="selectedTicket?.Catatan_Perbaikan || 'Masalah telah ditangani oleh tim IT.'"></p>
-            <div class="flex justify-center gap-1">
-              <template x-for="star in [1,2,3,4,5]" :key="star">
-                <button @click="rateTicket(star)" :class="(selectedTicket?.Rating || 0) >= star ? 'text-amber-400' : 'text-slate-300'" class="text-xl hover:scale-110 transition">★</button>
+          <!-- 3 Sub-Tabs -->
+          <div class="grid grid-cols-3 border-b border-slate-100 dark:border-zinc-800 text-xs font-semibold">
+            <button @click="detailTab = 'conversation'"
+              :class="detailTab === 'conversation' ? 'border-b-2 border-sidebar dark:border-white text-sidebar dark:text-white' : 'text-slate-400'"
+              class="py-3 flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Conversation
+            </button>
+            <button @click="detailTab = 'information'"
+              :class="detailTab === 'information' ? 'border-b-2 border-sidebar dark:border-white text-sidebar dark:text-white' : 'text-slate-400'"
+              class="py-3 flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="info" class="w-3.5 h-3.5"></i> Information
+            </button>
+            <button @click="detailTab = 'activity'"
+              :class="detailTab === 'activity' ? 'border-b-2 border-sidebar dark:border-white text-sidebar dark:text-white' : 'text-slate-400'"
+              class="py-3 flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="history" class="w-3.5 h-3.5"></i> Activity
+            </button>
+          </div>
+
+          <!-- TAB 1: CONVERSATION -->
+          <div x-show="detailTab === 'conversation'" class="flex-1 flex flex-col min-h-0">
+            <div class="p-4 bg-slate-50/80 dark:bg-zinc-950/50 border-b border-slate-100 dark:border-zinc-800 space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="font-bold text-sm" x-text="selectedTicket.Kategori + ' Issue'"></h4>
+                <span class="font-mono text-xs font-bold text-slate-400" x-text="'#' + selectedTicket.Ticket_ID"></span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 text-[11px]">
+                <div>
+                  <span class="text-slate-400 block">Status</span>
+                  <select x-model="selectedTicket.Status" @change="updateTicketStatus()"
+                    :disabled="currentUser?.role === 'User'"
+                    class="mt-0.5 font-semibold rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-2 py-1 text-xs">
+                    <option value="Open">Open</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Resolved">Resolved</option>
+                  </select>
+                </div>
+                <div>
+                  <span class="text-slate-400 block">Assigned Teknisi</span>
+                  <span class="font-semibold block mt-1" x-text="selectedTicket.Teknisi || 'Menunggu Teknisi'"></span>
+                </div>
+              </div>
+
+              <div x-show="selectedTicket.Remote_ID" class="pt-1">
+                <div class="flex items-center justify-between rounded-xl bg-tealCard/10 dark:bg-teal-900/30 border border-tealCard/20 p-2.5">
+                  <div>
+                    <p class="text-[10px] font-bold uppercase text-tealCard dark:text-teal-300" x-text="selectedTicket.Remote_App + ' ID: ' + selectedTicket.Remote_ID"></p>
+                    <p class="text-[10px] text-slate-500">Klik untuk koneksi remote langsung</p>
+                  </div>
+                  <a :href="getRemoteUri(selectedTicket)"
+                    class="inline-flex items-center gap-1.5 rounded-lg bg-tealCard text-white px-3 py-1.5 text-xs font-semibold hover:opacity-90 transition shadow-sm">
+                    <i data-lucide="monitor-play" class="w-3.5 h-3.5"></i> Remote
+                  </a>
+                </div>
+              </div>
+
+              <div x-show="selectedTicket.Lampiran_URL" class="flex items-center gap-2">
+                <a :href="selectedTicket.Lampiran_URL" target="_blank" class="group relative block w-16 h-14 rounded-xl overflow-hidden border border-slate-200">
+                  <img :src="selectedTicket.Lampiran_URL" class="w-full h-full object-cover group-hover:scale-105 transition" />
+                </a>
+                <div class="text-[11px] text-slate-500">
+                  <p class="font-semibold text-slate-700 dark:text-slate-200">Lampiran Kendala</p>
+                  <a :href="selectedTicket.Lampiran_URL" target="_blank" class="text-tealCard underline">Lihat ukuran penuh</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chat Messages Stream -->
+            <div id="chatContainer" class="flex-1 overflow-y-auto p-4 space-y-3">
+              <div class="flex items-start gap-2.5">
+                <img :src="'https://ui-avatars.com/api/?name=' + encodeURIComponent(selectedTicket.Nama_Pelapor || 'U') + '&background=D95D67&color=fff'" class="w-7 h-7 rounded-full mt-1" />
+                <div class="max-w-[80%]">
+                  <span class="text-[10px] text-slate-400 block mb-0.5" x-text="selectedTicket.Nama_Pelapor + ' • ' + formatTime(selectedTicket.Timestamp)"></span>
+                  <div class="rounded-2xl rounded-tl-none bg-slate-100 dark:bg-zinc-800 px-3.5 py-2.5 text-xs leading-relaxed" x-text="selectedTicket.Deskripsi"></div>
+                </div>
+              </div>
+
+              <template x-for="(msg, index) in (selectedTicket.messages || [])" :key="index">
+                <div :class="msg.sender === currentUser?.nama ? 'flex-row-reverse' : ''" class="flex items-start gap-2.5">
+                  <img :src="'https://ui-avatars.com/api/?name=' + encodeURIComponent(msg.sender) + '&background=0F4C5C&color=fff'" class="w-7 h-7 rounded-full mt-1" />
+                  <div :class="msg.sender === currentUser?.nama ? 'items-end' : 'items-start'" class="flex flex-col max-w-[80%]">
+                    <span class="text-[10px] text-slate-400 mb-0.5" x-text="msg.sender + ' • ' + msg.time"></span>
+                    <div :class="msg.sender === currentUser?.nama ? 'bg-tealCard text-white rounded-tr-none' : 'bg-slate-100 dark:bg-zinc-800 rounded-tl-none'"
+                      class="rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed" x-text="msg.text"></div>
+                  </div>
+                </div>
               </template>
+
+              <div x-show="selectedTicket.Status === 'Resolved'" class="rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 p-3.5 text-center">
+                <p class="text-xs font-bold text-amber-800 dark:text-amber-300 mb-1">Tiket Telah Diselesaikan</p>
+                <p class="text-[11px] text-slate-500 mb-2" x-text="selectedTicket.Catatan_Perbaikan || 'Masalah telah ditangani oleh tim IT.'"></p>
+                <div class="flex justify-center gap-1">
+                  <template x-for="star in [1,2,3,4,5]" :key="star">
+                    <button @click="rateTicket(star)" :class="(selectedTicket.Rating || 0) >= star ? 'text-amber-400' : 'text-slate-300'" class="text-xl hover:scale-110 transition">★</button>
+                  </template>
+                </div>
+              </div>
             </div>
+
+            <!-- Chat Input Bar -->
+            <form @submit.prevent="sendChatMessage()" class="p-3 border-t border-slate-100 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex items-center gap-2">
+              <input type="text" x-model="chatInput" placeholder="Ketik pesan balasan ke pelapor/teknisi..."
+                class="flex-1 rounded-xl bg-slate-100 dark:bg-zinc-800 px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-tealCard" />
+              <button type="submit" class="p-2.5 rounded-xl bg-sidebar hover:bg-tealCard text-white transition">
+                <i data-lucide="send" class="w-4 h-4"></i>
+              </button>
+            </form>
           </div>
-        </div>
 
-        <!-- Chat Input Bar (Sesuai Referensi Lampiran 3) -->
-        <form @submit.prevent="sendChatMessage()" class="p-3 border-t border-slate-100 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex items-center gap-2">
-          <input type="text" x-model="chatInput" placeholder="Ketik pesan balasan ke pelapor/teknisi..."
-            class="flex-1 rounded-xl bg-slate-100 dark:bg-zinc-800 px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-tealCard" />
-          <button type="submit" class="p-2.5 rounded-xl bg-sidebar hover:bg-tealCard text-white transition">
-            <i data-lucide="send" class="w-4 h-4"></i>
-          </button>
-        </form>
-      </div>
-
-      <!-- TAB 2: INFORMATION (Form Resolution Notes, Assign Teknisi, Soft Delete Admin) -->
-      <div x-show="detailTab === 'information'" class="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
-        <div>
-          <label class="block font-bold text-slate-500 mb-1">Teknisi Penanggung Jawab</label>
-          <div class="flex gap-2">
-            <input type="text" x-model="selectedTicket.Teknisi" placeholder="Nama teknisi..."
-              class="flex-1 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2" />
-            <button @click="assignToMe()" class="rounded-xl bg-slate-200 dark:bg-zinc-700 px-3 py-2 font-semibold">Ambil Tiket</button>
-          </div>
-        </div>
-
-        <div>
-          <label class="block font-bold text-slate-500 mb-1">Catatan Penyelesaian (Resolution Notes)</label>
-          <textarea x-model="selectedTicket.Catatan_Perbaikan" rows="4" placeholder="Tuliskan langkah perbaikan yang dilakukan..."
-            class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 p-3"></textarea>
-        </div>
-
-        <button @click="saveTicketDetails()" class="w-full rounded-xl bg-tealCard text-white font-semibold py-2.5 hover:opacity-90 transition">
-          Simpan Perubahan Tiket
-        </button>
-
-        <!-- Admin Soft Delete (PRD 4.2) -->
-        <div x-show="currentUser?.role === 'Admin'" class="pt-4 border-t border-slate-200 dark:border-zinc-800">
-          <button @click="archiveTicket()" class="w-full rounded-xl bg-red-50 text-red-600 hover:bg-red-100 font-semibold py-2.5 transition">
-            Arsipkan / Hapus Tiket (Admin)
-          </button>
-        </div>
-      </div>
-
-      <!-- TAB 3: ACTIVITY LOGS (PRD 5 - Sheet Logs) -->
-      <div x-show="detailTab === 'activity'" class="flex-1 overflow-y-auto p-5 space-y-3 text-xs">
-        <h4 class="font-bold text-slate-500 uppercase text-[11px]">Riwayat Audit Tiket</h4>
-        <template x-for="(log, idx) in (selectedTicket?.logs || [])" :key="idx">
-          <div class="flex gap-3 items-start border-l-2 border-tealCard pl-3 py-1">
+          <!-- TAB 2: INFORMATION -->
+          <div x-show="detailTab === 'information'" class="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
             <div>
-              <p class="font-semibold" x-text="log.aktivitas"></p>
-              <p class="text-[11px] text-slate-400" x-text="log.aktor + ' • ' + log.waktu"></p>
+              <label class="block font-bold text-slate-500 mb-1">Teknisi Penanggung Jawab</label>
+              <div class="flex gap-2">
+                <input type="text" x-model="selectedTicket.Teknisi" placeholder="Nama teknisi..."
+                  class="flex-1 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2" />
+                <button @click="assignToMe()" class="rounded-xl bg-slate-200 dark:bg-zinc-700 px-3 py-2 font-semibold">Ambil Tiket</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-500 mb-1">Catatan Penyelesaian (Resolution Notes)</label>
+              <textarea x-model="selectedTicket.Catatan_Perbaikan" rows="4" placeholder="Tuliskan langkah perbaikan yang dilakukan..."
+                class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 p-3"></textarea>
+            </div>
+
+            <button @click="saveTicketDetails()" class="w-full rounded-xl bg-tealCard text-white font-semibold py-2.5 hover:opacity-90 transition">
+              Simpan Perubahan Tiket
+            </button>
+
+            <div x-show="currentUser?.role === 'Admin'" class="pt-4 border-t border-slate-200 dark:border-zinc-800">
+              <button @click="archiveTicket()" class="w-full rounded-xl bg-red-50 text-red-600 hover:bg-red-100 font-semibold py-2.5 transition">
+                Arsipkan / Hapus Tiket (Admin)
+              </button>
             </div>
           </div>
-        </template>
-      </div>
+
+          <!-- TAB 3: ACTIVITY LOGS -->
+          <div x-show="detailTab === 'activity'" class="flex-1 overflow-y-auto p-5 space-y-3 text-xs">
+            <h4 class="font-bold text-slate-500 uppercase text-[11px]">Riwayat Audit Tiket</h4>
+            <template x-for="(log, idx) in (selectedTicket.logs || [])" :key="idx">
+              <div class="flex gap-3 items-start border-l-2 border-tealCard pl-3 py-1">
+                <div>
+                  <p class="font-semibold" x-text="log.aktivitas"></p>
+                  <p class="text-[11px] text-slate-400" x-text="log.aktor + ' • ' + log.waktu"></p>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+      </template>
     </aside>
   </div>
 
-  <!-- MOBILE BOTTOM NAVIGATION BAR (PRD 4.1) -->
-  <nav x-show="currentUser" class="md:hidden fixed bottom-0 inset-x-0 z-20 bg-sidebar text-slate-400 flex justify-around py-2.5 border-t border-white/10 text-[10px]">
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav x-show="currentUser" x-cloak class="md:hidden fixed bottom-0 inset-x-0 z-20 bg-sidebar text-slate-400 flex justify-around py-2.5 border-t border-white/10 text-[10px]">
     <button @click="activeNav = 'dashboard'; renderCharts()" :class="activeNav === 'dashboard' ? 'text-white font-bold' : ''" class="flex flex-col items-center gap-1">
       <i data-lucide="layout-grid" class="w-4 h-4"></i> Dashboard
     </button>
@@ -646,7 +630,7 @@
     </button>
   </nav>
 
-  <!-- MODAL: CREATE NEW TICKET (PRD 4.2) -->
+  <!-- MODAL: CREATE NEW TICKET -->
   <div x-show="showNewModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
     <div class="w-full max-w-lg rounded-3xl bg-white dark:bg-zinc-900 p-6 shadow-2xl border border-slate-200 dark:border-zinc-800 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
@@ -696,7 +680,6 @@
             class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 p-3"></textarea>
         </div>
 
-        <!-- Remote Desktop Integration (PRD 4.3) -->
         <div class="grid grid-cols-2 gap-3 bg-slate-50 dark:bg-zinc-800/60 p-3 rounded-xl border border-slate-200/70 dark:border-zinc-700">
           <div>
             <label class="block font-semibold mb-1">Aplikasi Remote (Opsional)</label>
@@ -754,7 +737,6 @@
     </div>
   </div>
 
-  <!-- ALPINE.JS APPLICATION LOGIC -->
   <script>
     function helpdeskApp() {
       return {
@@ -768,7 +750,7 @@
         deferredPrompt: null,
         apiUrl: localStorage.getItem('gas_api_url') || '',
         currentUser: JSON.parse(localStorage.getItem('helpdesk_user') || 'null'),
-        loginForm: { rolePreset: 'Teknisi', nama: 'Antoine Cooper', divisi: 'IT Support' },
+        loginForm: { rolePreset: 'Teknisi', nama: 'Antoine Cooper', divisi: 'IT Infrastructure' },
         searchQuery: '',
         filterCategory: '',
         filterStatus: '',
@@ -780,7 +762,6 @@
         charts: {},
 
         init() {
-          // PWA Service Worker & Install Prompt
           if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('./sw.js').catch(() => {});
           }
@@ -849,10 +830,8 @@
               const res = await fetch(`${this.apiUrl}?action=getTickets`);
               const data = await res.json();
               if (data.status === 'success') {
-                this.tickets = data.tickets.filter(t => t.Status !== 'Archived');
-                if (this.tickets.length > 0 && !this.selectedTicket) {
-                  this.selectedTicket = this.tickets[0];
-                }
+                this.tickets = (data.tickets || []).filter(t => t.Status !== 'Archived');
+                this.selectedTicket = this.tickets.length > 0 ? this.tickets[0] : null;
                 this.loading = false;
                 this.$nextTick(() => lucide.createIcons());
                 return;
@@ -862,7 +841,6 @@
             }
           }
 
-          // Data Simulasi Bawaan (Jika belum menghubungkan GAS)
           const savedLocal = localStorage.getItem('demo_tickets_v1');
           if (savedLocal) {
             this.tickets = JSON.parse(savedLocal);
@@ -938,9 +916,7 @@
             this.persistLocal();
           }
 
-          if (this.tickets.length > 0 && !this.selectedTicket) {
-            this.selectedTicket = this.tickets[0];
-          }
+          this.selectedTicket = this.tickets.length > 0 ? this.tickets[0] : null;
           this.loading = false;
           this.$nextTick(() => lucide.createIcons());
         },
@@ -971,9 +947,9 @@
         get filteredTickets() {
           return this.tickets.filter(t => {
             const matchSearch = !this.searchQuery ||
-              t.Ticket_ID.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
-              t.Deskripsi.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
-              t.Nama_Pelapor.toLowerCase().includes(this.searchQuery.toLowerCase());
+              String(t.Ticket_ID).toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+              String(t.Deskripsi).toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+              String(t.Nama_Pelapor).toLowerCase().includes(this.searchQuery.toLowerCase());
             const matchCat = !this.filterCategory || t.Kategori === this.filterCategory;
             const matchStat = !this.filterStatus || t.Status === this.filterStatus;
             return matchSearch && matchCat && matchStat;
@@ -986,10 +962,9 @@
           this.$nextTick(() => lucide.createIcons());
         },
 
-        // PRD 4.3: 1-Click Remote Desktop URI Scheme
         getRemoteUri(ticket) {
           if (!ticket?.Remote_ID) return '#';
-          const cleanId = ticket.Remote_ID.replace(/\s+/g, '');
+          const cleanId = String(ticket.Remote_ID).replace(/\s+/g, '');
           if (ticket.Remote_App === 'RustDesk') return `rustdesk://connection/new/${cleanId}`;
           if (ticket.Remote_App === 'TeamViewer') return `teamviewer10://control?device=${cleanId}`;
           return `anydesk:${cleanId}`;
@@ -1155,7 +1130,6 @@
           this.selectedTicket = this.tickets[0] || null;
         },
 
-        // PRD 4.5: Export Excel via SheetJS
         exportExcel() {
           const rows = this.tickets
             .filter(t => this.exportFilterStatus === 'ALL' || t.Status === this.exportFilterStatus)
@@ -1179,7 +1153,6 @@
           XLSX.writeFile(wb, `Laporan_IT_Helpdesk_${new Date().toISOString().slice(0,10)}.xlsx`);
         },
 
-        // PRD 4.5: Export PDF Resmi via jsPDF
         exportPDF() {
           const { jsPDF } = window.jspdf;
           const doc = new jsPDF();
