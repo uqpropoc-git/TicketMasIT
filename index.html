@@ -3,15 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IT Helpdesk & Ticketing </title>
+  <title>IT Helpdesk & Ticketing</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#18191C" />
 
-  <!-- Fonts: Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -31,7 +29,6 @@
     }
   </script>
 
-  <!-- Libraries: Alpine.js, Lucide Icons, SweetAlert2, Chart.js, SheetJS, jsPDF -->
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -49,46 +46,46 @@
 </head>
 <body class="bg-surface dark:bg-zinc-950 text-slate-800 dark:text-slate-100 antialiased selection:bg-teal-600 selection:text-white">
 
-  <!-- LOGIN MODAL -->
+  <!-- LOGIN MODAL (LANGSUNG KE DATABASE SPREADSHEET) -->
   <div x-show="!currentUser" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-slate-900 via-teal-950 to-zinc-900 p-4">
     <div class="w-full max-w-md rounded-3xl bg-white/95 dark:bg-zinc-900 p-8 shadow-2xl border border-white/20 backdrop-blur-xl">
       <div class="flex items-center gap-3 mb-6">
         <div class="w-10 h-10 rounded-xl bg-tealCard flex items-center justify-center text-white font-bold text-xl">S</div>
         <div>
-          <h1 class="text-xl font-bold tracking-tight">any support</h1>
+          <h1 class="text-xl font-bold tracking-tight">Support Pages</h1>
           <p class="text-xs text-slate-500">IT Helpdesk & Ticketing System</p>
         </div>
       </div>
 
       <form @submit.prevent="login()" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Pilih Role Demo / Akun</label>
-          <select x-model="loginForm.rolePreset" @change="applyRolePreset()" class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3.5 py-2.5 text-sm">
-            <option value="Teknisi">IT Support / Teknisi (Mas IT)</option>
-            <option value="Admin">Admin / IT Manager (Mas Admin)</option>
-            <option value="User">End User / Karyawan</option>
-          </select>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Google Apps Script Web App URL</label>
+          <input type="url" x-model="apiUrl" required placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3.5 py-2.5 text-xs" />
         </div>
         <div>
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nama Lengkap</label>
-          <input type="text" x-model="loginForm.nama" required class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3.5 py-2.5 text-sm" />
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Username</label>
+          <input type="text" x-model="loginForm.username" required placeholder="Masukkan username dari sheet Users"
+            class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3.5 py-2.5 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Divisi / Departemen</label>
-          <input type="text" x-model="loginForm.divisi" required class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3.5 py-2.5 text-sm" />
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Password</label>
+          <input type="password" x-model="loginForm.password" required placeholder="Masukkan password"
+            class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3.5 py-2.5 text-sm" />
         </div>
-        <button type="submit" class="w-full rounded-xl bg-sidebar hover:bg-tealCard text-white font-semibold py-3 text-sm transition shadow-lg">
-          Masuk ke Workspace
+        <button type="submit" :disabled="loggingIn" class="w-full rounded-xl bg-sidebar hover:bg-tealCard text-white font-semibold py-3 text-sm transition shadow-lg">
+          <span x-show="!loggingIn">Masuk ke Workspace</span>
+          <span x-show="loggingIn">Memverifikasi...</span>
         </button>
       </form>
 
       <div class="mt-6 pt-4 border-t border-slate-200/70 dark:border-zinc-800 text-center text-[11px] text-slate-400">
-        &copy; <span x-text="currentYear"></span> IT Helpdesk. Created with ❤️ by UQ
+        &copy; <span x-text="currentYear"></span> All Rights Reserved. Created with ❤️ by UQ
       </div>
     </div>
   </div>
 
-  <!-- MAIN APPLICATION SHELL (3-Column Architecture) -->
+  <!-- MAIN APPLICATION SHELL -->
   <div x-show="currentUser" x-cloak class="flex h-screen overflow-hidden">
 
     <!-- COLUMN 1: LEFT SIDEBAR -->
@@ -96,11 +93,10 @@
       <div>
         <div class="flex items-center gap-3 px-2 mb-8">
           <div class="w-8 h-8 rounded-lg bg-white text-sidebar flex items-center justify-center font-extrabold text-lg">S</div>
-          <span class="text-white font-bold text-lg tracking-tight">IT Helpdesk</span>
+          <span class="text-white font-bold text-lg tracking-tight">Support Pages</span>
         </div>
 
         <nav class="space-y-1.5">
-          <!-- Dashboard (Tersedia untuk semua role) -->
           <button @click="activeNav = 'dashboard'; renderCharts()"
             :class="activeNav === 'dashboard' ? 'bg-white/10 text-white font-semibold' : 'hover:bg-white/5 text-slate-400'"
             class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition">
@@ -108,18 +104,17 @@
             <span>Dashboard</span>
           </button>
 
-          <!-- Kanban Board (Tersedia untuk semua role) -->
           <button @click="activeNav = 'kanban'"
             :class="activeNav === 'kanban' ? 'bg-white/10 text-white font-semibold' : 'hover:bg-white/5 text-slate-400'"
             class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition">
             <div class="flex items-center gap-3">
               <i data-lucide="kanban" class="w-4 h-4"></i>
-              <span>Kaban Board</span>
+              <span>Kanban Board</span>
             </div>
             <span class="bg-tealCard text-white text-[11px] font-bold px-2 py-0.5 rounded-full" x-text="tickets.length"></span>
           </button>
 
-          <!-- Menu Khusus Teknisi / Admin -->
+          <!-- Menu Khusus Teknisi -->
           <template x-if="isTeknisi">
             <div class="space-y-1.5 pt-1">
               <button @click="activeNav = 'requests'"
@@ -142,12 +137,11 @@
               <button @click="showApiModal = true"
                 class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-400 hover:bg-white/5 transition">
                 <i data-lucide="settings" class="w-4 h-4"></i>
-                <span>API & Telegram Config</span>
+                <span>API Config</span>
               </button>
             </div>
           </template>
 
-          <!-- Menu Logout -->
           <div class="pt-3 mt-3 border-t border-white/10">
             <button @click="logout()"
               class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 transition font-medium">
@@ -177,15 +171,11 @@
     <!-- COLUMN 2: CENTER WORKSPACE -->
     <main class="flex-1 flex flex-col min-w-0 bg-surface dark:bg-zinc-950 overflow-y-auto pb-20 md:pb-6">
 
-      <!-- Top Header Bar -->
       <header class="sticky top-0 z-20 flex items-center justify-between gap-4 bg-surface/90 dark:bg-zinc-950/90 backdrop-blur-md px-6 py-4 border-b border-slate-200/70 dark:border-zinc-800">
         <div class="flex items-center gap-3">
           <h2 class="text-xl font-bold tracking-tight" x-text="pageTitle"></h2>
           <span x-show="!isTeknisi" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-medium bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300 px-2.5 py-0.5 rounded-full">
             Monitoring Progres Tiket
-          </span>
-          <span x-show="!apiUrl" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 px-2.5 py-0.5 rounded-full">
-            Mode Simulasi Lokal
           </span>
         </div>
 
@@ -195,6 +185,10 @@
             <input type="text" x-model="searchQuery" placeholder="Cari tiket, ID, pelapor..."
               class="pl-9 pr-4 py-2 rounded-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs w-56 focus:outline-none focus:ring-2 focus:ring-tealCard" />
           </div>
+
+          <button @click="loadTickets()" title="Refresh data Spreadsheet" class="p-2 rounded-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          </button>
 
           <button @click="openNewTicketModal()" class="inline-flex items-center gap-1.5 rounded-full bg-tealCard text-white px-4 py-2 text-xs font-semibold hover:opacity-90 transition shadow-sm">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
@@ -222,22 +216,19 @@
 
       <!-- VIEW 1: SUPPORT REQUESTS (Khusus Teknisi) -->
       <div x-show="activeNav === 'requests' && isTeknisi" class="p-6 space-y-6 flex-1">
-
         <div>
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200">
               Priority & Critical Tickets (<span x-text="priorityTickets.length"></span>)
             </h3>
-            <div class="flex items-center gap-2">
-              <select x-model="filterCategory" class="text-xs rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-2.5 py-1.5">
-                <option value="">Semua Kategori</option>
-                <option value="Hardware">Hardware</option>
-                <option value="Software">Software</option>
-                <option value="Jaringan">Jaringan</option>
-                <option value="Email">Email</option>
-                <option value="Lainnya">Lainnya</option>
-              </select>
-            </div>
+            <select x-model="filterCategory" class="text-xs rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-2.5 py-1.5">
+              <option value="">Semua Kategori</option>
+              <option value="Hardware">Hardware</option>
+              <option value="Software">Software</option>
+              <option value="Jaringan">Jaringan</option>
+              <option value="Email">Email</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
           </div>
 
           <div x-show="loading" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -246,7 +237,7 @@
             <div class="h-36 rounded-2xl bg-slate-200 dark:bg-zinc-800 animate-pulse"></div>
           </div>
 
-          <div x-show="!loading" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div x-show="!loading && priorityTickets.length > 0" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
             <template x-for="(ticket, idx) in priorityTickets" :key="ticket.Ticket_ID">
               <div @click="selectTicket(ticket)"
                 :class="{
@@ -282,11 +273,8 @@
           </div>
         </div>
 
-        <!-- Assigned, in progress -->
         <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-slate-200/70 dark:border-zinc-800 shadow-sm">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-sm font-bold">Assigned, in progress (<span x-text="inProgressTickets.length"></span>)</h3>
-          </div>
+          <h3 class="text-sm font-bold mb-4">Assigned, in progress (<span x-text="inProgressTickets.length"></span>)</h3>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
@@ -316,14 +304,13 @@
                   </tr>
                 </template>
                 <tr x-show="inProgressTickets.length === 0">
-                  <td colspan="5" class="py-6 text-center text-slate-400">Tidak ada tiket yang sedang dikerjakan.</td>
+                  <td colspan="5" class="py-6 text-center text-slate-400">Belum ada tiket yang sedang dikerjakan.</td>
                 </tr>
               </tbody>
             </table>
           </div>
         </div>
 
-        <!-- Semua Tiket Masuk & Riwayat -->
         <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-slate-200/70 dark:border-zinc-800 shadow-sm">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-sm font-bold">Semua Tiket Masuk & Riwayat (<span x-text="filteredTickets.length"></span>)</h3>
@@ -365,19 +352,22 @@
                     </td>
                   </tr>
                 </template>
+                <tr x-show="filteredTickets.length === 0">
+                  <td colspan="5" class="py-6 text-center text-slate-400">Belum ada data tiket di Spreadsheet.</td>
+                </tr>
               </tbody>
             </table>
           </div>
         </div>
       </div>
 
-      <!-- VIEW 2: DASHBOARD ANALYTICS -->
+      <!-- VIEW 2: DASHBOARD -->
       <div x-show="activeNav === 'dashboard'" class="p-6 space-y-6 flex-1">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="rounded-2xl bg-white dark:bg-zinc-900 p-5 border border-slate-200/70 dark:border-zinc-800">
             <p class="text-xs text-slate-400 font-semibold uppercase">Total Tiket</p>
             <p class="text-3xl font-bold mt-2" x-text="tickets.length"></p>
-            <p class="text-[11px] text-teal-600 mt-1">Semua periode aktif</p>
+            <p class="text-[11px] text-teal-600 mt-1">Database Spreadsheet</p>
           </div>
           <div class="rounded-2xl bg-white dark:bg-zinc-900 p-5 border border-slate-200/70 dark:border-zinc-800">
             <p class="text-xs text-slate-400 font-semibold uppercase">Sedang Dikerjakan</p>
@@ -399,15 +389,18 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="rounded-2xl bg-white dark:bg-zinc-900 p-5 border border-slate-200/70 dark:border-zinc-800">
             <h3 class="text-sm font-bold mb-4">Kendala Berdasarkan Kategori</h3>
-            <canvas id="categoryChart" height="200"></canvas>
+            <div class="h-56 relative">
+              <canvas id="categoryChart"></canvas>
+            </div>
           </div>
           <div class="rounded-2xl bg-white dark:bg-zinc-900 p-5 border border-slate-200/70 dark:border-zinc-800">
             <h3 class="text-sm font-bold mb-4">Progres & Distribusi Status Tiket</h3>
-            <canvas id="statusChart" height="200"></canvas>
+            <div class="h-56 relative">
+              <canvas id="statusChart"></canvas>
+            </div>
           </div>
         </div>
 
-        <!-- Ringkasan Progres Perbaikan untuk Non-Teknisi -->
         <div x-show="!isTeknisi" class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-slate-200/70 dark:border-zinc-800 shadow-sm">
           <h3 class="text-sm font-bold mb-4">Progres Perbaikan & Penanganan Tiket</h3>
           <div class="overflow-x-auto">
@@ -436,6 +429,9 @@
                     <td class="py-3 text-slate-500 line-clamp-1" x-text="ticket.Catatan_Perbaikan || 'Sedang dalam antrean / penanganan'"></td>
                   </tr>
                 </template>
+                <tr x-show="filteredTickets.length === 0">
+                  <td colspan="5" class="py-6 text-center text-slate-400">Belum ada data tiket di Spreadsheet.</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -512,7 +508,6 @@
 
       <template x-if="selectedTicket">
         <div class="flex flex-col h-full">
-          <!-- Top User Header -->
           <div class="p-5 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between">
             <div class="flex items-center gap-3">
               <img :src="'https://ui-avatars.com/api/?name=' + encodeURIComponent(selectedTicket.Nama_Pelapor || 'User') + '&background=0F4C5C&color=fff'"
@@ -529,7 +524,6 @@
             </button>
           </div>
 
-          <!-- 3 Sub-Tabs -->
           <div class="grid grid-cols-3 border-b border-slate-100 dark:border-zinc-800 text-xs font-semibold">
             <button @click="detailTab = 'conversation'"
               :class="detailTab === 'conversation' ? 'border-b-2 border-sidebar dark:border-white text-sidebar dark:text-white' : 'text-slate-400'"
@@ -603,7 +597,6 @@
               </div>
             </div>
 
-            <!-- Chat Messages Stream -->
             <div id="chatContainer" class="flex-1 overflow-y-auto p-4 space-y-3">
               <div class="flex items-start gap-2.5">
                 <img :src="'https://ui-avatars.com/api/?name=' + encodeURIComponent(selectedTicket.Nama_Pelapor || 'U') + '&background=D95D67&color=fff'" class="w-7 h-7 rounded-full mt-1" />
@@ -635,9 +628,8 @@
               </div>
             </div>
 
-            <!-- Chat Input Bar -->
             <form @submit.prevent="sendChatMessage()" class="p-3 border-t border-slate-100 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex items-center gap-2">
-              <input type="text" x-model="chatInput" placeholder="Ketik pesan balasan ke pelapor/teknisi..."
+              <input type="text" x-model="chatInput" placeholder="Ketik pesan balasan..."
                 class="flex-1 rounded-xl bg-slate-100 dark:bg-zinc-800 px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-tealCard" />
               <button type="submit" class="p-2.5 rounded-xl bg-sidebar hover:bg-tealCard text-white transition">
                 <i data-lucide="send" class="w-4 h-4"></i>
@@ -801,11 +793,11 @@
     </div>
   </div>
 
-  <!-- MODAL: API & TELEGRAM SETTINGS -->
+  <!-- MODAL: API SETTINGS -->
   <div x-show="showApiModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
     <div class="w-full max-w-md rounded-3xl bg-white dark:bg-zinc-900 p-6 shadow-2xl border border-slate-200 dark:border-zinc-800 space-y-4 text-xs">
       <h3 class="text-base font-bold">Koneksi Google Apps Script Backend</h3>
-      <p class="text-slate-500">Masukkan URL Web App hasil deploy Google Apps Script Anda untuk menyinkronkan database Google Sheets & Google Drive secara real-time.</p>
+      <p class="text-slate-500">URL Web App Google Apps Script yang terhubung ke Google Spreadsheet.</p>
       <div>
         <label class="block font-semibold mb-1">Google Apps Script Web App URL</label>
         <input type="url" x-model="apiUrl" placeholder="https://script.google.com/macros/s/.../exec"
@@ -825,6 +817,7 @@
         activeNav: 'dashboard',
         detailTab: 'conversation',
         loading: false,
+        loggingIn: false,
         submitting: false,
         showNewModal: false,
         showApiModal: false,
@@ -832,7 +825,7 @@
         currentYear: new Date().getFullYear(),
         apiUrl: localStorage.getItem('gas_api_url') || '',
         currentUser: JSON.parse(localStorage.getItem('helpdesk_user') || 'null'),
-        loginForm: { rolePreset: 'Teknisi', nama: 'Antoine Cooper', divisi: 'IT Infrastructure' },
+        loginForm: { username: '', password: '' },
         searchQuery: '',
         filterCategory: '',
         filterStatus: '',
@@ -841,7 +834,6 @@
         selectedTicket: null,
         tickets: [],
         newTicket: {},
-        charts: {},
 
         init() {
           if ('serviceWorker' in navigator) {
@@ -852,12 +844,11 @@
             this.deferredPrompt = e;
           });
 
-          this.enforceRoleView();
-          this.loadTickets();
-          this.$nextTick(() => {
-            lucide.createIcons();
-            if (this.activeNav === 'dashboard') this.renderCharts();
-          });
+          if (this.currentUser) {
+            this.enforceRoleView();
+            this.loadTickets();
+          }
+          this.$nextTick(() => lucide.createIcons());
         },
 
         get isTeknisi() {
@@ -881,35 +872,49 @@
           return map[this.activeNav] || 'Dashboard Progres Tiket';
         },
 
-        applyRolePreset() {
-          const presets = {
-            Teknisi: { nama: 'Antoine Cooper', divisi: 'IT Infrastructure' },
-            Admin: { nama: 'Michael Admin', divisi: 'IT Management' },
-            User: { nama: 'Charlotte Larue', divisi: 'Finance & Accounting' }
-          };
-          this.loginForm.nama = presets[this.loginForm.rolePreset].nama;
-          this.loginForm.divisi = presets[this.loginForm.rolePreset].divisi;
-        },
+        async login() {
+          if (!this.apiUrl.trim()) {
+            Swal.fire({ icon: 'warning', title: 'URL API Kosong', text: 'Masukkan URL Web App Google Apps Script terlebih dahulu.' });
+            return;
+          }
 
-        login() {
-          this.currentUser = {
-            nama: this.loginForm.nama,
-            divisi: this.loginForm.divisi,
-            role: this.loginForm.rolePreset,
-            avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(this.loginForm.nama)}&background=0F4C5C&color=fff`
-          };
-          localStorage.setItem('helpdesk_user', JSON.stringify(this.currentUser));
-          this.activeNav = this.isTeknisi ? 'requests' : 'dashboard';
-          this.$nextTick(() => {
-            lucide.createIcons();
-            if (this.activeNav === 'dashboard') this.renderCharts();
-          });
+          this.loggingIn = true;
+          localStorage.setItem('gas_api_url', this.apiUrl.trim());
+
+          try {
+            const url = `${this.apiUrl.trim()}?action=login&username=${encodeURIComponent(this.loginForm.username)}&password=${encodeURIComponent(this.loginForm.password)}`;
+            const res = await fetch(url);
+            const data = await res.json();
+
+            if (data.status === 'success' && data.user) {
+              this.currentUser = {
+                ...data.user,
+                avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(data.user.nama || 'User')}&background=0F4C5C&color=fff`
+              };
+              localStorage.setItem('helpdesk_user', JSON.stringify(this.currentUser));
+              this.activeNav = this.isTeknisi ? 'requests' : 'dashboard';
+              this.loginForm.password = '';
+              await this.loadTickets();
+              this.$nextTick(() => {
+                lucide.createIcons();
+                if (this.activeNav === 'dashboard') this.renderCharts();
+              });
+            } else {
+              Swal.fire({ icon: 'error', title: 'Login Gagal', text: data.message || 'Username atau password salah.' });
+            }
+          } catch (err) {
+            Swal.fire({ icon: 'error', title: 'Koneksi Gagal', text: 'Tidak dapat terhubung ke Google Apps Script.' });
+          } finally {
+            this.loggingIn = false;
+          }
         },
 
         logout() {
           localStorage.removeItem('helpdesk_user');
           this.currentUser = null;
+          this.selectedTicket = null;
           this.activeNav = 'dashboard';
+          this.$nextTick(() => lucide.createIcons());
         },
 
         installPWA() {
@@ -922,109 +927,33 @@
           localStorage.setItem('gas_api_url', this.apiUrl.trim());
           this.showApiModal = false;
           this.loadTickets();
-          Swal.fire({ icon: 'success', title: 'Konfigurasi Tersimpan', timer: 1500, showConfirmButton: false });
+          Swal.fire({ icon: 'success', title: 'URL API Tersimpan', timer: 1500, showConfirmButton: false });
         },
 
         async loadTickets() {
+          if (!this.apiUrl.trim()) {
+            this.tickets = [];
+            this.selectedTicket = null;
+            return;
+          }
+
           this.loading = true;
-          if (this.apiUrl) {
-            try {
-              const res = await fetch(`${this.apiUrl}?action=getTickets`);
-              const data = await res.json();
-              if (data.status === 'success') {
-                this.tickets = (data.tickets || []).filter(t => t.Status !== 'Archived');
-                this.selectedTicket = this.tickets.length > 0 ? this.tickets[0] : null;
-                this.loading = false;
-                this.$nextTick(() => lucide.createIcons());
-                return;
-              }
-            } catch (err) {
-              console.error('Fallback ke data lokal:', err);
+          try {
+            const res = await fetch(`${this.apiUrl.trim()}?action=getTickets`);
+            const data = await res.json();
+            if (data.status === 'success') {
+              this.tickets = (data.tickets || []).filter(t => t.Status !== 'Archived');
+              this.selectedTicket = this.tickets.length > 0 ? this.tickets[0] : null;
             }
+          } catch (err) {
+            console.error('Gagal memuat tiket dari Spreadsheet:', err);
+          } finally {
+            this.loading = false;
+            this.$nextTick(() => {
+              lucide.createIcons();
+              if (this.activeNav === 'dashboard') this.renderCharts();
+            });
           }
-
-          const savedLocal = localStorage.getItem('demo_tickets_v1');
-          if (savedLocal) {
-            this.tickets = JSON.parse(savedLocal);
-          } else {
-            this.tickets = [
-              {
-                Ticket_ID: 'T-874-01',
-                Timestamp: '2026-12-08T08:41:00',
-                Nama_Pelapor: 'Charlotte Larue',
-                Divisi: 'Finance',
-                Telegram_ID: '',
-                Kategori: 'Jaringan',
-                Urgensi: 'Critical',
-                Deskripsi: 'Kabel LAN meja kerja putus dan koneksi ERP terputus total. Butuh bantuan segera.',
-                Remote_App: 'AnyDesk',
-                Remote_ID: '849 201 442',
-                Lampiran_URL: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=400&q=80',
-                Status: 'In Progress',
-                Teknisi: 'Antoine Cooper',
-                Catatan_Perbaikan: 'Sedang pengecekan port switch dan penggantian patch cord.',
-                Rating: 0,
-                messages: [
-                  { sender: 'Antoine Cooper', text: 'Halo Charlotte! Teknisi kami menuju ke lokasi dalam 10 menit.', time: '08:43' },
-                  { sender: 'Charlotte Larue', text: 'Baik, terima kasih banyak!', time: '08:44' }
-                ],
-                logs: [
-                  { aktor: 'Charlotte Larue', aktivitas: 'Membuat tiket baru', waktu: '08:41' },
-                  { aktor: 'Antoine Cooper', aktivitas: 'Status diubah menjadi In Progress', waktu: '08:43' }
-                ]
-              },
-              {
-                Ticket_ID: 'T-874-04',
-                Timestamp: '2026-12-08T09:15:00',
-                Nama_Pelapor: 'Stephan Leel',
-                Divisi: 'Marketing',
-                Kategori: 'Software',
-                Urgensi: 'High',
-                Deskripsi: 'Aplikasi Adobe Creative Cloud crash setiap kali export video campaign.',
-                Remote_App: 'RustDesk',
-                Remote_ID: '551902883',
-                Lampiran_URL: '',
-                Status: 'Open',
-                Teknisi: '',
-                Catatan_Perbaikan: '',
-                Rating: 0,
-                messages: [],
-                logs: [{ aktor: 'Stephan Leel', aktivitas: 'Membuat tiket baru', waktu: '09:15' }]
-              },
-              {
-                Ticket_ID: 'T-874-07',
-                Timestamp: '2026-12-07T14:20:00',
-                Nama_Pelapor: 'Pauline Cadillon',
-                Divisi: 'HRD',
-                Kategori: 'Email',
-                Urgensi: 'Medium',
-                Deskripsi: 'Reset password email perusahaan dan konfigurasi Outlook di laptop baru.',
-                Remote_App: 'TeamViewer',
-                Remote_ID: '992104821',
-                Lampiran_URL: '',
-                Status: 'Resolved',
-                Teknisi: 'Antoine Cooper',
-                Catatan_Perbaikan: 'Password direset dan profil IMAP/SMTP Outlook sudah disinkronkan.',
-                Rating: 5,
-                messages: [
-                  { sender: 'Antoine Cooper', text: 'Silakan dicoba login kembali dengan password sementara.', time: '14:40' }
-                ],
-                logs: [
-                  { aktor: 'Pauline Cadillon', aktivitas: 'Membuat tiket baru', waktu: '14:20' },
-                  { aktor: 'Antoine Cooper', aktivitas: 'Tiket diselesaikan (Resolved)', waktu: '14:45' }
-                ]
-              }
-            ];
-            this.persistLocal();
-          }
-
-          this.selectedTicket = this.tickets.length > 0 ? this.tickets[0] : null;
-          this.loading = false;
-          this.$nextTick(() => lucide.createIcons());
-        },
-
-        persistLocal() {
-          localStorage.setItem('demo_tickets_v1', JSON.stringify(this.tickets));
         },
 
         get priorityTickets() {
@@ -1041,7 +970,7 @@
 
         get avgRating() {
           const rated = this.tickets.filter(t => Number(t.Rating) > 0);
-          if (!rated.length) return '5.0';
+          if (!rated.length) return '0.0';
           const sum = rated.reduce((a, b) => a + Number(b.Rating), 0);
           return (sum / rated.length).toFixed(1);
         },
@@ -1100,6 +1029,11 @@
         },
 
         async submitNewTicket() {
+          if (!this.apiUrl.trim()) {
+            Swal.fire({ icon: 'warning', title: 'API Belum Dikonfigurasi', text: 'Atur URL Google Apps Script terlebih dahulu.' });
+            return;
+          }
+
           this.submitting = true;
           const ticketId = 'T-' + Math.floor(100 + Math.random() * 900) + '-' + Math.floor(10 + Math.random() * 89);
           const nowIso = new Date().toISOString();
@@ -1115,7 +1049,7 @@
             Deskripsi: this.newTicket.Deskripsi,
             Remote_App: this.newTicket.Remote_App,
             Remote_ID: this.newTicket.Remote_ID,
-            Lampiran_URL: this.newTicket.imageBase64 || '',
+            Lampiran_URL: '',
             Status: 'Open',
             Teknisi: '',
             Catatan_Perbaikan: '',
@@ -1124,54 +1058,60 @@
             logs: [{ aktor: this.newTicket.Nama_Pelapor, aktivitas: 'Membuat tiket baru', waktu: this.formatTime(nowIso) }]
           };
 
-          if (this.apiUrl) {
-            try {
-              const res = await fetch(this.apiUrl, {
-                method: 'POST',
-                body: JSON.stringify({ action: 'createTicket', payload: { ...created, imageBase64: this.newTicket.imageBase64, imageName: this.newTicket.imageName } })
-              });
-              const data = await res.json();
-              if (data.lampiranUrl) created.Lampiran_URL = data.lampiranUrl;
-            } catch (e) { console.error(e); }
+          try {
+            const res = await fetch(this.apiUrl.trim(), {
+              method: 'POST',
+              body: JSON.stringify({
+                action: 'createTicket',
+                payload: {
+                  ...created,
+                  imageBase64: this.newTicket.imageBase64,
+                  imageName: this.newTicket.imageName
+                }
+              })
+            });
+            const data = await res.json();
+            if (data.lampiranUrl) created.Lampiran_URL = data.lampiranUrl;
+
+            await this.loadTickets();
+            this.showNewModal = false;
+            Swal.fire({
+              icon: 'success',
+              title: `Tiket #${ticketId} Tersimpan`,
+              text: 'Data tiket telah masuk ke Google Spreadsheet.',
+              timer: 2000,
+              showConfirmButton: false
+            });
+          } catch (e) {
+            Swal.fire({ icon: 'error', title: 'Gagal Mengirim Tiket', text: e.toString() });
+          } finally {
+            this.submitting = false;
           }
-
-          this.tickets.unshift(created);
-          this.persistLocal();
-          this.selectedTicket = created;
-          this.submitting = false;
-          this.showNewModal = false;
-
-          Swal.fire({
-            icon: 'success',
-            title: `Tiket #${ticketId} Terkirim!`,
-            text: 'Notifikasi telah diteruskan ke tim IT Support.',
-            timer: 2000,
-            showConfirmButton: false
-          });
-          this.$nextTick(() => lucide.createIcons());
         },
 
         async sendChatMessage() {
-          if (!this.chatInput.trim() || !this.selectedTicket) return;
+          if (!this.chatInput.trim() || !this.selectedTicket || !this.apiUrl.trim()) return;
           const msg = {
             sender: this.currentUser.nama,
             text: this.chatInput.trim(),
             time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
           };
+
           if (!this.selectedTicket.messages) this.selectedTicket.messages = [];
           this.selectedTicket.messages.push(msg);
           this.chatInput = '';
-          this.persistLocal();
 
-          if (this.apiUrl) {
-            fetch(this.apiUrl, {
+          try {
+            await fetch(this.apiUrl.trim(), {
               method: 'POST',
               body: JSON.stringify({
                 action: 'addChat',
                 Ticket_ID: this.selectedTicket.Ticket_ID,
                 message: msg
               })
-            }).catch(() => {});
+            });
+          } catch (e) {
+            console.error(e);
           }
 
           this.$nextTick(() => {
@@ -1188,7 +1128,7 @@
         },
 
         async updateTicketStatus() {
-          if (!this.selectedTicket || !this.isTeknisi) return;
+          if (!this.selectedTicket || !this.isTeknisi || !this.apiUrl.trim()) return;
           const logText = `Status diubah menjadi ${this.selectedTicket.Status}`;
           if (!this.selectedTicket.logs) this.selectedTicket.logs = [];
           this.selectedTicket.logs.push({
@@ -1196,10 +1136,9 @@
             aktivitas: logText,
             waktu: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
           });
-          this.persistLocal();
 
-          if (this.apiUrl) {
-            fetch(this.apiUrl, {
+          try {
+            await fetch(this.apiUrl.trim(), {
               method: 'POST',
               body: JSON.stringify({
                 action: 'updateTicket',
@@ -1207,29 +1146,41 @@
                 aktor: this.currentUser.nama,
                 aktivitas: logText
               })
-            }).catch(() => {});
+            });
+            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: logText, timer: 1800, showConfirmButton: false });
+          } catch (e) {
+            console.error(e);
           }
-
-          Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: logText, timer: 1800, showConfirmButton: false });
         },
 
         saveTicketDetails() {
           this.updateTicketStatus();
         },
 
-        rateTicket(stars) {
-          if (!this.selectedTicket) return;
+        async rateTicket(stars) {
+          if (!this.selectedTicket || !this.apiUrl.trim()) return;
           this.selectedTicket.Rating = stars;
-          this.persistLocal();
-          Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `Terima kasih atas rating ${stars}★`, timer: 1800, showConfirmButton: false });
+          try {
+            await fetch(this.apiUrl.trim(), {
+              method: 'POST',
+              body: JSON.stringify({
+                action: 'updateTicket',
+                ticket: this.selectedTicket,
+                aktor: this.currentUser.nama,
+                aktivitas: `Memberikan rating ${stars} bintang`
+              })
+            });
+            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `Terima kasih atas rating ${stars}★`, timer: 1800, showConfirmButton: false });
+          } catch (e) {
+            console.error(e);
+          }
         },
 
-        archiveTicket() {
-          if (!this.selectedTicket) return;
+        async archiveTicket() {
+          if (!this.selectedTicket || !this.apiUrl.trim()) return;
           this.selectedTicket.Status = 'Archived';
-          this.updateTicketStatus();
-          this.tickets = this.tickets.filter(t => t.Status !== 'Archived');
-          this.selectedTicket = this.tickets[0] || null;
+          await this.updateTicketStatus();
+          await this.loadTickets();
         },
 
         exportExcel() {
@@ -1276,37 +1227,63 @@
         },
 
         renderCharts() {
-          this.$nextTick(() => {
-            const ctxCat = document.getElementById('categoryChart');
-            const ctxStat = document.getElementById('statusChart');
+          setTimeout(() => {
+            const canvasCat = document.getElementById('categoryChart');
+            const canvasStat = document.getElementById('statusChart');
+            if (!canvasCat || !canvasStat) return;
+            if (canvasCat.offsetParent === null || canvasStat.offsetParent === null) return;
+
+            const ctxCat = canvasCat.getContext('2d');
+            const ctxStat = canvasStat.getContext('2d');
             if (!ctxCat || !ctxStat) return;
 
-            if (this.charts.cat) this.charts.cat.destroy();
-            if (this.charts.stat) this.charts.stat.destroy();
+            const existingCat = Chart.getChart(canvasCat);
+            if (existingCat) existingCat.destroy();
+
+            const existingStat = Chart.getChart(canvasStat);
+            if (existingStat) existingStat.destroy();
 
             const categories = ['Hardware', 'Software', 'Jaringan', 'Email', 'Lainnya'];
             const catCounts = categories.map(c => this.tickets.filter(t => t.Kategori === c).length);
 
-            this.charts.cat = new Chart(ctxCat, {
+            new Chart(ctxCat, {
               type: 'bar',
               data: {
                 labels: categories,
-                datasets: [{ label: 'Jumlah Tiket', data: catCounts, backgroundColor: '#0F4C5C', borderRadius: 8 }]
+                datasets: [{
+                  label: 'Jumlah Tiket',
+                  data: catCounts,
+                  backgroundColor: '#0F4C5C',
+                  borderRadius: 8
+                }]
               },
-              options: { plugins: { legend: { display: false } } }
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: false,
+                plugins: { legend: { display: false } }
+              }
             });
 
             const statuses = ['Open', 'In Progress', 'Pending', 'Resolved'];
             const statCounts = statuses.map(s => this.tickets.filter(t => t.Status === s).length);
 
-            this.charts.stat = new Chart(ctxStat, {
+            new Chart(ctxStat, {
               type: 'doughnut',
               data: {
                 labels: statuses,
-                datasets: [{ data: statCounts, backgroundColor: ['#D95D67', '#D4B43B', '#64748B', '#0F4C5C'] }]
+                datasets: [{
+                  data: statCounts,
+                  backgroundColor: ['#D95D67', '#D4B43B', '#64748B', '#0F4C5C']
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: false
               }
             });
-          });
+          }, 80);
         },
 
         badgeUrgensi(u) {
