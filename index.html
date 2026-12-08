@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="id" x-data="helpdeskApp()" :class="{ 'dark': darkMode }">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AnySupport — IT Helpdesk & Ticketing PWA</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#18191C" />
+
+  <!-- Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+          colors: {
+            sidebar: '#18191C',
+            tealCard: '#0F4C5C',
+            coralCard: '#D95D67',
+            mustardCard: '#D4B43B',
+            surface: '#F6F7F9'
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Libraries: Alpine.js, Lucide Icons, SweetAlert2, Chart.js, SheetJS, jsPDF -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.4); border-radius: 9999px; }
+    [x-cloak] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface dark:bg-zinc-950 text-slate-800 dark:text-slate-100 antialiased selection:bg-teal-600 selection:text-white">
+
+  <!-- LOGIN MODAL (Jika belum login) -->
+  <div x-show="!currentUser" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-slate-900 via-teal-950 to-zinc-900 p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white/95 dark:bg-zinc-900 p-8 shadow-2xl border border-white/20 backdrop-blur-xl">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-10 h-10 rounded-xl bg-tealCard flex items-center justify-center text-white font-bold text-xl">S</div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight">any support</h1>
+          <p class="text-xs text-slate-500">IT Helpdesk & Ticketing System</p>
+        </div>
+      </div>
+
+      <form @submit.prevent="login()" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Pilih Role Demo / Akun</label>
+          <select x-model="loginForm.rolePreset" @change="applyRolePreset()" class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3.5 py-2.5 text-sm">
+            <option value="Teknisi">IT Support / Teknisi (Antoine Cooper)</option>
+            <option value="Admin">Admin / IT Manager (Michael Admin)</option>
+            <option value="User">End User / Karyawan (Charlotte Larue)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nama Lengkap</label>
+          <input type="text" x-model="loginForm.nama" required class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Divisi / Departemen</label>
+          <input type="text" x-model="loginForm.divisi" required class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3.5 py-2.5 text-sm" />
+        </div>
+        <button type="submit" class="w-full rounded-xl bg-sidebar hover:bg-tealCard text-white font-semibold py-3 text-sm transition shadow-lg">
+          Masuk ke Workspace
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION SHELL (3-Column Architecture sesuai Referensi) -->
+  <div x-show="currentUser" x-cloak class="flex h-screen overflow-hidden">
+
+    <!-- COLUMN 1: LEFT SIDEBAR (Dark Charcoal #18191C) -->
+    <aside class="hidden md:flex w-64 flex-col justify-between bg-sidebar text-slate-300 p-5 shrink-0">
+      <div>
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-3 px-2 mb-8">
+          <div class="w-8 h-8 rounded-lg bg-white text-sidebar flex items-center justify-center font-extrabold text-lg">S</div>
+          <span class="text-white font-bold text-lg tracking-tight">any support</span>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="space-y-1.5">
+          <button @click="activeNav = 'dashboard'; renderCharts()"
+            :class="activeNav === 'dashboard' ? 'bg-white/10 text-white font-semibold' : 'hover:bg-white/5 text-slate-400'"
+            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition">
+            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            <span>Dashboard</span>
+          </button>
+
+          <button @click="activeNav = 'requests'"
+            :class="activeNav === 'requests' ? 'bg-white/10 text-white font-semibold' : 'hover:bg-white/5 text-slate-400'"
+            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition">
+            <div class="flex items-center gap-3">
+              <i data-lucide="life-buoy" class="w-4 h-4"></i>
+              <span>Support Requests</span>
+            </div>
+            <span class="bg-coralCard text-white text-[11px] font-bold px-2 py-0.5 rounded-full" x-text="openCount"></span>
+          </button>
+
+          <button @click="activeNav = 'kanban'"
+            :class="activeNav === 'kanban' ? 'bg-white/10 text-white font-semibold' : 'hover:bg-white/5 text-slate-400'"
+            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition">
+            <i data-lucide="kanban" class="w-4 h-4"></i>
+            <span>Kanban Board</span>
+          </button>
+
+          <button @click="activeNav = 'reports'"
+            :class="activeNav === 'reports' ? 'bg-white/10 text-white font-semibold' : 'hover:bg-white/5 text-slate-400'"
+            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            <span>Reports & Export</span>
+          </button>
+
+          <button @click="showApiModal = true"
+            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-400 hover:bg-white/5 transition">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+            <span>API & Telegram Config</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Card (Referensi Lampiran 2 & 3) -->
+      <div class="space-y-3">
+        <!-- PWA Install Prompt Button -->
+        <button x-show="deferredPrompt" @click="installPWA()" class="w-full flex items-center justify-center gap-2 rounded-xl bg-tealCard text-white py-2.5 text-xs font-semibold hover:opacity-90 transition">
+          <i data-lucide="download" class="w-4 h-4"></i> Install App (PWA)
+        </button>
+
+        <div class="rounded-2xl bg-white/5 p-4 border border-white/10">
+          <p class="text-xs text-slate-300 leading-relaxed mb-3">
+            Butuh bantuan kendala perangkat atau jaringan kantor?
+          </p>
+          <button @click="openNewTicketModal()" class="w-full rounded-xl bg-white text-sidebar font-bold py-2.5 text-xs hover:bg-slate-100 transition shadow">
+            + Buat Tiket Baru
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- COLUMN 2: CENTER WORKSPACE (Tickets List / Dashboard / Kanban) -->
+    <main class="flex-1 flex flex-col min-w-0 bg-surface dark:bg-zinc-950 overflow-y-auto pb-20 md:pb-6">
+      
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-20 flex items-center justify-between gap-4 bg-surface/90 dark:bg-zinc-950/90 backdrop-blur-md px-6 py-4 border-b border-slate-200/70 dark:border-zinc-800">
+        <div class="flex items-center gap-3">
+          <h2 class="text-xl font-bold tracking-tight" x-text="pageTitle"></h2>
+          <span x-show="!apiUrl" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 px-2.5 py-0.5 rounded-full">
+            Mode Simulasi Lokal
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <!-- Search Input -->
+          <div class="relative hidden sm:block">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input type="text" x-model="searchQuery" placeholder="Cari tiket, ID, pelapor..."
+              class="pl-9 pr-4 py-2 rounded-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs w-56 focus:outline-none focus:ring-2 focus:ring-tealCard" />
+          </div>
+
+          <!-- Create Ticket Quick Button -->
+          <button @click="openNewTicketModal()" class="inline-flex items-center gap-1.5 rounded-full bg-tealCard text-white px-4 py-2 text-xs font-semibold hover:opacity-90 transition shadow-sm">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Tiket Baru</span>
+          </button>
+
+          <!-- Dark Mode Toggle -->
+          <button @click="darkMode = !darkMode" class="p-2 rounded-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100">
+            <i data-lucide="moon" x-show="!darkMode" class="w-4 h-4"></i>
+            <i data-lucide="sun" x-show="darkMode" class="w-4 h-4"></i>
+          </button>
+
+          <!-- User Profile Pill -->
+          <div @click="logout()" title="Klik untuk ganti akun" class="cursor-pointer flex items-center gap-2 pl-2 pr-3 py-1 rounded-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800">
+            <img :src="currentUser?.avatar" class="w-7 h-7 rounded-full object-cover" />
+            <div class="hidden lg:block text-left">
+              <p class="text-xs font-semibold leading-none" x-text="currentUser?.nama"></p>
+              <p class="text-[10px] text-slate-400" x-text="currentUser?.role"></p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEW 1: SUPPORT REQUESTS (Referensi Utama Lampiran 3) -->
+      <div x-show="activeNav === 'requests'" class="p-6 space-y-6">
+        
+        <!-- Priority Cards Carousel ("From priority accounts") -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200">
+              Priority & Critical Tickets (<span x-text="priorityTickets.length"></span>)
+            </h3>
+            <div class="flex items-center gap-2">
+              <select x-model="filterCategory" class="text-xs rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-2.5 py-1.5">
+                <option value="">Semua Kategori</option>
+                <option value="Hardware">Hardware</option>
+                <option value="Software">Software</option>
+                <option value="Jaringan">Jaringan</option>
+                <option value="Email">Email</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Skeleton Loading -->
+          <div x-show="loading" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="h-36 rounded-2xl bg-slate-200 dark:bg-zinc-800 animate-pulse"></div>
+            <div class="h-36 rounded-2xl bg-slate-200 dark:bg-zinc-800 animate-pulse"></div>
+            <div class="h-36 rounded-2xl bg-slate-200 dark:bg-zinc-800 animate-pulse"></div>
+          </div>
+
+          <!-- Colored Cards Grid (Teal, Coral, Mustard sesuai referensi) -->
+          <div x-show="!loading" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+            <template x-for="(ticket, idx) in priorityTickets" :key="ticket.Ticket_ID">
+              <div @click="selectTicket(ticket)"
+                :class="{
+                  'bg-tealCard text-white': idx % 3 === 0,
+                  'bg-coralCard text-white': idx % 3 === 1,
+                  'bg-mustardCard text-slate-900': idx % 3 === 2,
+                  'ring-4 ring-offset-2 ring-teal-500': selectedTicket?.Ticket_ID === ticket.Ticket_ID
+                }"
+                class="cursor-pointer rounded-2xl p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between min-h-[145px]">
+                <div>
+                  <div class="flex items-center justify-between text-xs opacity-90 mb-2">
+                    <span class="font-mono font-semibold" x-text="'#' + ticket.Ticket_ID"></span>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-black/20 text-white" x-text="ticket.Urgensi"></span>
+                  </div>
+                  <h4 class="font-bold text-base line-clamp-1 mb-1" x-text="ticket.Kategori + ' — ' + ticket.Divisi"></h4>
+                  <p class="text-xs opacity-85 line-clamp-2" x-text="ticket.Deskripsi"></p>
+                </div>
+
+                <div class="flex items-center justify-between pt-3 mt-3 border-t border-white/20 text-[11px]">
+                  <div class="flex items-center gap-3">
+                    <span class="inline-flex items-center gap-1">
+                      <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+                      <span x-text="(ticket.messages?.length || 1)"></span>
+                    </span>
+                    <span x-show="ticket.Remote_ID" class="inline-flex items-center gap-1 font-semibold">
+                      <i data-lucide="monitor" class="w-3.5 h-3.5"></i> Remote
+                    </span>
+                  </div>
+                  <span x-text="formatDateShort(ticket.Timestamp)"></span>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- Section: Assigned, in progress -->
+        <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-slate-200/70 dark:border-zinc-800 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold">Assigned, in progress (<span x-text="inProgressTickets.length"></span>)</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="text-[11px] uppercase text-slate-400 border-b border-slate-100 dark:border-zinc-800">
+                  <th class="pb-2.5 font-semibold">Request #</th>
+                  <th class="pb-2.5 font-semibold">Kendala & Pelapor</th>
+                  <th class="pb-2.5 font-semibold">Teknisi</th>
+                  <th class="pb-2.5 font-semibold">Urgensi</th>
+                  <th class="pb-2.5 font-semibold">Tanggal</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-zinc-800 text-xs">
+                <template x-for="ticket in inProgressTickets" :key="ticket.Ticket_ID">
+                  <tr @click="selectTicket(ticket)"
+                    :class="selectedTicket?.Ticket_ID === ticket.Ticket_ID ? 'bg-teal-50/70 dark:bg-teal-950/30' : 'hover:bg-slate-50 dark:hover:bg-zinc-800/50'"
+                    class="cursor-pointer transition">
+                    <td class="py-3 font-mono font-semibold text-tealCard dark:text-teal-400" x-text="'#' + ticket.Ticket_ID"></td>
+                    <td class="py-3">
+                      <p class="font-semibold text-slate-800 dark:text-slate-100 line-clamp-1" x-text="ticket.Deskripsi"></p>
+                      <p class="text-[11px] text-slate-400" x-text="ticket.Nama_Pelapor + ' • ' + ticket.Divisi"></p>
+                    </td>
+                    <td class="py-3 font-medium" x-text="ticket.Teknisi || 'Belum ditugaskan'"></td>
+                    <td class="py-3">
+                      <span :class="badgeUrgensi(ticket.Urgensi)" class="px-2.5 py-1 rounded-md text-[10px] font-bold" x-text="ticket.Urgensi"></span>
+                    </td>
+                    <td class="py-3 text-slate-400" x-text="formatDateShort(ticket.Timestamp)"></td>
+                  </tr>
+                </template>
+                <tr x-show="inProgressTickets.length === 0">
+                  <td colspan="5" class="py-6 text-center text-slate-400">Tidak ada tiket yang sedang dikerjakan.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section: New / Open & Resolved Tickets -->
+        <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-slate-200/70 dark:border-zinc-800 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold">Semua Tiket Masuk & Riwayat (<span x-text="filteredTickets.length"></span>)</h3>
+            <select x-model="filterStatus" class="text-xs rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1.5">
+              <option value="">Semua Status</option>
+              <option value="Open">Open</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Pending">Pending</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="text-[11px] uppercase text-slate-400 border-b border-slate-100 dark:border-zinc-800">
+                  <th class="pb-2.5 font-semibold">Request #</th>
+                  <th class="pb-2.5 font-semibold">Topik Masalah</th>
+                  <th class="pb-2.5 font-semibold">Pelapor</th>
+                  <th class="pb-2.5 font-semibold">Status</th>
+                  <th class="pb-2.5 font-semibold">Urgensi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-zinc-800 text-xs">
+                <template x-for="ticket in filteredTickets" :key="ticket.Ticket_ID">
+                  <tr @click="selectTicket(ticket)"
+                    :class="selectedTicket?.Ticket_ID === ticket.Ticket_ID ? 'bg-teal-50/70 dark:bg-teal-950/30' : 'hover:bg-slate-50 dark:hover:bg-zinc-800/50'"
+                    class="cursor-pointer transition">
+                    <td class="py-3 font-mono font-semibold" x-text="'#' + ticket.Ticket_ID"></td>
+                    <td class="py-3">
+                      <span class="font-semibold" x-text="ticket.Kategori"></span>:
+                      <span class="text-slate-600 dark:text-slate-300 line-clamp-1" x-text="ticket.Deskripsi"></span>
+                    </td>
+                    <td class="py-3" x-text="ticket.Nama_Pelapor"></td>
+                    <td class="py-3">
+                      <span :class="badgeStatus(ticket.Status)" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold" x-text="ticket.Status"></span>
+                    </td>
+                    <td class="py-3">
+                      <span :class="badgeUrgensi(ticket.Urgensi)" class="px-2.5 py-0.5 rounded-md text-[10px] font-bold" x-text="ticket.Urgensi"></span>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 2: DASHBOARD ANALYTICS (PRD 4.5 & Referensi Lampiran 2) -->
+      <div x-show="activeNav === 'dashboard'" class="p-6 space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="rounded-2xl bg-white dark:bg-zinc-900 p-5 border border-slate-200/70 dark:border-zinc-800">
+            <p class="text-xs text-slate-400 font-semibold uppercase">Total Tiket</p>
+            <p class="text-3xl font-bold mt-2" x-text="tickets.length"></p>
+            <p class="text-[11px] text-teal-600 mt-1">Semua periode aktif</p>
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-zinc-900 p-5 border border-slate-200/70 dark:border-zinc-800">
+            <p class="text-xs text-slate-400 font-semibold uppercase">Tiket Terbuka (Open)</p>
+            <p class="text-3xl font-bold mt-2 text-coralCard" x-text="openCount"></p>
+            <p class="text-[11px] text-slate-400 mt-1">Menunggu penanganan</p>
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-zinc-900 p-5 border border-slate-200/70 dark:border-zinc-800">
+            <p class="text-xs text-slate-400 font-semibold uppercase">Rata-Rata Selesai (MTTR)</p>
+            <p class="text-3xl font-bold mt-2 text-tealCard dark:text-teal-400">1.8 Jam</p>
+            <p class="text-[11px] text-emerald-600 mt-1">Target SLA &lt; 4 Jam</p>
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-zinc-900 p-5 border border-slate-200/70 dark:border-zinc-800">
+            <p class="text-xs text-slate-400 font-semibold uppercase">Kepuasan User (CSAT)</p>
+            <p class="text-3xl font-bold mt-2 text-mustardCard" x-text="avgRating + ' / 5.0'"></p>
+            <p class="text-[11px] text-slate-400 mt-1">Berdasarkan rating tiket selesai</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="rounded-2xl bg-white dark:bg-zinc-900 p-5 border border-slate-200/70 dark:border-zinc-800">
+            <h3 class="text-sm font-bold mb-4">Kendala Berdasarkan Kategori</h3>
+            <canvas id="categoryChart" height="200"></canvas>
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-zinc-900 p-5 border border-slate-200/70 dark:border-zinc-800">
+            <h3 class="text-sm font-bold mb-4">Distribusi Status Tiket</h3>
+            <canvas id="statusChart" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 3: KANBAN BOARD (PRD 4.2) -->
+      <div x-show="activeNav === 'kanban'" class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <template x-for="col in ['Open', 'In Progress', 'Pending', 'Resolved']" :key="col">
+            <div class="rounded-2xl bg-slate-100/80 dark:bg-zinc-900/80 p-3.5 border border-slate-200/60 dark:border-zinc-800">
+              <div class="flex items-center justify-between mb-3 px-1">
+                <h4 class="text-xs font-bold uppercase tracking-wider" x-text="col"></h4>
+                <span class="text-xs font-bold bg-white dark:bg-zinc-800 px-2 py-0.5 rounded-full"
+                  x-text="tickets.filter(t => t.Status === col).length"></span>
+              </div>
+              <div class="space-y-3">
+                <template x-for="t in tickets.filter(t => t.Status === col)" :key="t.Ticket_ID">
+                  <div @click="selectTicket(t)" class="cursor-pointer rounded-xl bg-white dark:bg-zinc-950 p-3.5 shadow-sm border border-slate-200/60 dark:border-zinc-800 hover:border-tealCard transition">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="font-mono text-[11px] font-bold text-tealCard" x-text="'#' + t.Ticket_ID"></span>
+                      <span :class="badgeUrgensi(t.Urgensi)" class="px-2 py-0.5 rounded text-[10px] font-bold" x-text="t.Urgensi"></span>
+                    </div>
+                    <p class="text-xs font-semibold mb-1 line-clamp-2" x-text="t.Deskripsi"></p>
+                    <p class="text-[11px] text-slate-400" x-text="t.Nama_Pelapor + ' • ' + t.Kategori"></p>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <!-- VIEW 4: REPORTS & EXPORT (PRD 4.5: SheetJS & jsPDF) -->
+      <div x-show="activeNav === 'reports'" class="p-6 space-y-5">
+        <div class="rounded-2xl bg-white dark:bg-zinc-900 p-6 border border-slate-200/70 dark:border-zinc-800">
+          <h3 class="text-base font-bold mb-1">Export Laporan Manajemen IT</h3>
+          <p class="text-xs text-slate-500 mb-5">Unduh rekapitulasi tiket dalam format Excel (.xlsx) atau Dokumen Resmi PDF.</p>
+          
+          <div class="flex flex-wrap items-end gap-4 mb-6">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Filter Status</label>
+              <select x-model="exportFilterStatus" class="rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2 text-xs">
+                <option value="ALL">Semua Status</option>
+                <option value="Open">Open</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Resolved">Resolved</option>
+              </select>
+            </div>
+            <button @click="exportExcel()" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 text-xs font-semibold transition">
+              <i data-lucide="sheet" class="w-4 h-4"></i> Export Excel (.xlsx)
+            </button>
+            <button @click="exportPDF()" class="inline-flex items-center gap-2 rounded-xl bg-coralCard hover:opacity-90 text-white px-4 py-2.5 text-xs font-semibold transition">
+              <i data-lucide="file-text" class="w-4 h-4"></i> Export PDF Resmi
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- COLUMN 3: RIGHT TICKET DETAIL & LIVE CHAT PANEL (Referensi Lampiran 3) -->
+    <aside x-show="selectedTicket" x-cloak
+      class="fixed inset-0 z-30 lg:static lg:z-auto w-full lg:w-[400px] xl:w-[430px] bg-white dark:bg-zinc-900 border-l border-slate-200/80 dark:border-zinc-800 flex flex-col shrink-0">
+      
+      <!-- Top User Header -->
+      <div class="p-5 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <img :src="'https://ui-avatars.com/api/?name=' + encodeURIComponent(selectedTicket?.Nama_Pelapor || 'User') + '&background=0F4C5C&color=fff'"
+            class="w-11 h-11 rounded-2xl object-cover shadow-sm" />
+          <div>
+            <h3 class="font-bold text-sm" x-text="selectedTicket?.Nama_Pelapor"></h3>
+            <p class="text-xs text-amber-600 font-medium flex items-center gap-1">
+              <span>★</span> <span x-text="selectedTicket?.Divisi + ' • ' + selectedTicket?.Urgensi + ' Priority'"></span>
+            </p>
+          </div>
+        </div>
+        <button @click="selectedTicket = null" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-zinc-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- 3 Sub-Tabs: Conversation | Information | Activity (Sesuai Referensi) -->
+      <div class="grid grid-cols-3 border-b border-slate-100 dark:border-zinc-800 text-xs font-semibold">
+        <button @click="detailTab = 'conversation'"
+          :class="detailTab === 'conversation' ? 'border-b-2 border-sidebar dark:border-white text-sidebar dark:text-white' : 'text-slate-400'"
+          class="py-3 flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Conversation
+        </button>
+        <button @click="detailTab = 'information'"
+          :class="detailTab === 'information' ? 'border-b-2 border-sidebar dark:border-white text-sidebar dark:text-white' : 'text-slate-400'"
+          class="py-3 flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="info" class="w-3.5 h-3.5"></i> Information
+        </button>
+        <button @click="detailTab = 'activity'"
+          :class="detailTab === 'activity' ? 'border-b-2 border-sidebar dark:border-white text-sidebar dark:text-white' : 'text-slate-400'"
+          class="py-3 flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="history" class="w-3.5 h-3.5"></i> Activity
+        </button>
+      </div>
+
+      <!-- TAB 1: CONVERSATION (Metadata Ringkas + Foto Lampiran + Live Chat) -->
+      <div x-show="detailTab === 'conversation'" class="flex-1 flex flex-col min-h-0">
+        
+        <!-- Ticket Summary & Attachment Box -->
+        <div class="p-4 bg-slate-50/80 dark:bg-zinc-950/50 border-b border-slate-100 dark:border-zinc-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-sm" x-text="selectedTicket?.Kategori + ' Issue'"></h4>
+            <span class="font-mono text-xs font-bold text-slate-400" x-text="'#' + selectedTicket?.Ticket_ID"></span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <div>
+              <span class="text-slate-400 block">Status</span>
+              <select x-model="selectedTicket.Status" @change="updateTicketStatus()"
+                :disabled="currentUser?.role === 'User'"
+                class="mt-0.5 font-semibold rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-2 py-1 text-xs">
+                <option value="Open">Open</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Pending">Pending</option>
+                <option value="Resolved">Resolved</option>
+              </select>
+            </div>
+            <div>
+              <span class="text-slate-400 block">Assigned Teknisi</span>
+              <span class="font-semibold block mt-1" x-text="selectedTicket?.Teknisi || 'Menunggu Teknisi'"></span>
+            </div>
+          </div>
+
+          <!-- 1-CLICK REMOTE DESKTOP BUTTONS (PRD 4.3) -->
+          <div x-show="selectedTicket?.Remote_ID" class="pt-1">
+            <div class="flex items-center justify-between rounded-xl bg-tealCard/10 dark:bg-teal-900/30 border border-tealCard/20 p-2.5">
+              <div>
+                <p class="text-[10px] font-bold uppercase text-tealCard dark:text-teal-300" x-text="selectedTicket?.Remote_App + ' ID: ' + selectedTicket?.Remote_ID"></p>
+                <p class="text-[10px] text-slate-500">Klik untuk koneksi remote langsung</p>
+              </div>
+              <a :href="getRemoteUri(selectedTicket)"
+                class="inline-flex items-center gap-1.5 rounded-lg bg-tealCard text-white px-3 py-1.5 text-xs font-semibold hover:opacity-90 transition shadow-sm">
+                <i data-lucide="monitor-play" class="w-3.5 h-3.5"></i> Remote
+              </a>
+            </div>
+          </div>
+
+          <!-- Screenshot Preview (Jika ada) -->
+          <div x-show="selectedTicket?.Lampiran_URL" class="flex items-center gap-2">
+            <a :href="selectedTicket?.Lampiran_URL" target="_blank" class="group relative block w-16 h-14 rounded-xl overflow-hidden border border-slate-200">
+              <img :src="selectedTicket?.Lampiran_URL" class="w-full h-full object-cover group-hover:scale-105 transition" />
+            </a>
+            <div class="text-[11px] text-slate-500">
+              <p class="font-semibold text-slate-700 dark:text-slate-200">Lampiran Kendala</p>
+              <a :href="selectedTicket?.Lampiran_URL" target="_blank" class="text-tealCard underline">Lihat ukuran penuh</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Messages Stream -->
+        <div id="chatContainer" class="flex-1 overflow-y-auto p-4 space-y-3">
+          <!-- Initial Ticket Description as First Bubble -->
+          <div class="flex items-start gap-2.5">
+            <img :src="'https://ui-avatars.com/api/?name=' + encodeURIComponent(selectedTicket?.Nama_Pelapor || 'U') + '&background=D95D67&color=fff'" class="w-7 h-7 rounded-full mt-1" />
+            <div class="max-w-[80%]">
+              <span class="text-[10px] text-slate-400 block mb-0.5" x-text="selectedTicket?.Nama_Pelapor + ' • ' + formatTime(selectedTicket?.Timestamp)"></span>
+              <div class="rounded-2xl rounded-tl-none bg-slate-100 dark:bg-zinc-800 px-3.5 py-2.5 text-xs leading-relaxed" x-text="selectedTicket?.Deskripsi"></div>
+            </div>
+          </div>
+
+          <!-- Dynamic Chat Messages -->
+          <template x-for="(msg, index) in (selectedTicket?.messages || [])" :key="index">
+            <div :class="msg.sender === currentUser?.nama ? 'flex-row-reverse' : ''" class="flex items-start gap-2.5">
+              <img :src="'https://ui-avatars.com/api/?name=' + encodeURIComponent(msg.sender) + '&background=0F4C5C&color=fff'" class="w-7 h-7 rounded-full mt-1" />
+              <div :class="msg.sender === currentUser?.nama ? 'items-end' : 'items-start'" class="flex flex-col max-w-[80%]">
+                <span class="text-[10px] text-slate-400 mb-0.5" x-text="msg.sender + ' • ' + msg.time"></span>
+                <div :class="msg.sender === currentUser?.nama ? 'bg-tealCard text-white rounded-tr-none' : 'bg-slate-100 dark:bg-zinc-800 rounded-tl-none'"
+                  class="rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed" x-text="msg.text"></div>
+              </div>
+            </div>
+          </template>
+
+          <!-- Rating Box jika status Resolved & Role User -->
+          <div x-show="selectedTicket?.Status === 'Resolved'" class="rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 p-3.5 text-center">
+            <p class="text-xs font-bold text-amber-800 dark:text-amber-300 mb-1">Tiket Telah Diselesaikan</p>
+            <p class="text-[11px] text-slate-500 mb-2" x-text="selectedTicket?.Catatan_Perbaikan || 'Masalah telah ditangani oleh tim IT.'"></p>
+            <div class="flex justify-center gap-1">
+              <template x-for="star in [1,2,3,4,5]" :key="star">
+                <button @click="rateTicket(star)" :class="(selectedTicket?.Rating || 0) >= star ? 'text-amber-400' : 'text-slate-300'" class="text-xl hover:scale-110 transition">★</button>
+              </template>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Input Bar (Sesuai Referensi Lampiran 3) -->
+        <form @submit.prevent="sendChatMessage()" class="p-3 border-t border-slate-100 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex items-center gap-2">
+          <input type="text" x-model="chatInput" placeholder="Ketik pesan balasan ke pelapor/teknisi..."
+            class="flex-1 rounded-xl bg-slate-100 dark:bg-zinc-800 px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-tealCard" />
+          <button type="submit" class="p-2.5 rounded-xl bg-sidebar hover:bg-tealCard text-white transition">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </div>
+
+      <!-- TAB 2: INFORMATION (Form Resolution Notes, Assign Teknisi, Soft Delete Admin) -->
+      <div x-show="detailTab === 'information'" class="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
+        <div>
+          <label class="block font-bold text-slate-500 mb-1">Teknisi Penanggung Jawab</label>
+          <div class="flex gap-2">
+            <input type="text" x-model="selectedTicket.Teknisi" placeholder="Nama teknisi..."
+              class="flex-1 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2" />
+            <button @click="assignToMe()" class="rounded-xl bg-slate-200 dark:bg-zinc-700 px-3 py-2 font-semibold">Ambil Tiket</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-500 mb-1">Catatan Penyelesaian (Resolution Notes)</label>
+          <textarea x-model="selectedTicket.Catatan_Perbaikan" rows="4" placeholder="Tuliskan langkah perbaikan yang dilakukan..."
+            class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 p-3"></textarea>
+        </div>
+
+        <button @click="saveTicketDetails()" class="w-full rounded-xl bg-tealCard text-white font-semibold py-2.5 hover:opacity-90 transition">
+          Simpan Perubahan Tiket
+        </button>
+
+        <!-- Admin Soft Delete (PRD 4.2) -->
+        <div x-show="currentUser?.role === 'Admin'" class="pt-4 border-t border-slate-200 dark:border-zinc-800">
+          <button @click="archiveTicket()" class="w-full rounded-xl bg-red-50 text-red-600 hover:bg-red-100 font-semibold py-2.5 transition">
+            Arsipkan / Hapus Tiket (Admin)
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 3: ACTIVITY LOGS (PRD 5 - Sheet Logs) -->
+      <div x-show="detailTab === 'activity'" class="flex-1 overflow-y-auto p-5 space-y-3 text-xs">
+        <h4 class="font-bold text-slate-500 uppercase text-[11px]">Riwayat Audit Tiket</h4>
+        <template x-for="(log, idx) in (selectedTicket?.logs || [])" :key="idx">
+          <div class="flex gap-3 items-start border-l-2 border-tealCard pl-3 py-1">
+            <div>
+              <p class="font-semibold" x-text="log.aktivitas"></p>
+              <p class="text-[11px] text-slate-400" x-text="log.aktor + ' • ' + log.waktu"></p>
+            </div>
+          </div>
+        </template>
+      </div>
+    </aside>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR (PRD 4.1) -->
+  <nav x-show="currentUser" class="md:hidden fixed bottom-0 inset-x-0 z-20 bg-sidebar text-slate-400 flex justify-around py-2.5 border-t border-white/10 text-[10px]">
+    <button @click="activeNav = 'dashboard'; renderCharts()" :class="activeNav === 'dashboard' ? 'text-white font-bold' : ''" class="flex flex-col items-center gap-1">
+      <i data-lucide="layout-grid" class="w-4 h-4"></i> Dashboard
+    </button>
+    <button @click="activeNav = 'requests'" :class="activeNav === 'requests' ? 'text-white font-bold' : ''" class="flex flex-col items-center gap-1">
+      <i data-lucide="life-buoy" class="w-4 h-4"></i> Tickets
+    </button>
+    <button @click="openNewTicketModal()" class="flex flex-col items-center gap-1 text-teal-400 font-bold">
+      <i data-lucide="plus-circle" class="w-4 h-4"></i> Buat Tiket
+    </button>
+    <button @click="activeNav = 'kanban'" :class="activeNav === 'kanban' ? 'text-white font-bold' : ''" class="flex flex-col items-center gap-1">
+      <i data-lucide="kanban" class="w-4 h-4"></i> Kanban
+    </button>
+    <button @click="activeNav = 'reports'" :class="activeNav === 'reports' ? 'text-white font-bold' : ''" class="flex flex-col items-center gap-1">
+      <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Export
+    </button>
+  </nav>
+
+  <!-- MODAL: CREATE NEW TICKET (PRD 4.2) -->
+  <div x-show="showNewModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg rounded-3xl bg-white dark:bg-zinc-900 p-6 shadow-2xl border border-slate-200 dark:border-zinc-800 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold">Buat Laporan Kendala IT</h3>
+        <button @click="showNewModal = false" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form @submit.prevent="submitNewTicket()" class="space-y-3.5 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">Nama Pelapor</label>
+            <input type="text" x-model="newTicket.Nama_Pelapor" required class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Divisi / Departemen</label>
+            <input type="text" x-model="newTicket.Divisi" required class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">Kategori Masalah</label>
+            <select x-model="newTicket.Kategori" class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2">
+              <option value="Hardware">Hardware</option>
+              <option value="Software">Software</option>
+              <option value="Jaringan">Jaringan</option>
+              <option value="Email">Email</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Tingkat Urgensi</label>
+            <select x-model="newTicket.Urgensi" class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2">
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+              <option value="Critical">Critical (🚨 Urgent)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold mb-1">Deskripsi Masalah</label>
+          <textarea x-model="newTicket.Deskripsi" rows="3" required placeholder="Jelaskan kendala secara detail..."
+            class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 p-3"></textarea>
+        </div>
+
+        <!-- Remote Desktop Integration (PRD 4.3) -->
+        <div class="grid grid-cols-2 gap-3 bg-slate-50 dark:bg-zinc-800/60 p-3 rounded-xl border border-slate-200/70 dark:border-zinc-700">
+          <div>
+            <label class="block font-semibold mb-1">Aplikasi Remote (Opsional)</label>
+            <select x-model="newTicket.Remote_App" class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-2">
+              <option value="AnyDesk">AnyDesk</option>
+              <option value="RustDesk">RustDesk</option>
+              <option value="TeamViewer">TeamViewer</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">ID Remote Desktop</label>
+            <input type="text" x-model="newTicket.Remote_ID" placeholder="Contoh: 123 456 789"
+              class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-2" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">Telegram Chat ID (Opsional)</label>
+            <input type="text" x-model="newTicket.Telegram_ID" placeholder="Untuk notif personal"
+              class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Upload Screenshot / Foto</label>
+            <input type="file" accept="image/*" @change="handleFileUpload($event)"
+              class="w-full text-[11px] file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-tealCard file:text-white" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3">
+          <button type="button" @click="showNewModal = false" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 font-semibold">Batal</button>
+          <button type="submit" :disabled="submitting" class="px-5 py-2.5 rounded-xl bg-tealCard text-white font-semibold hover:opacity-90">
+            <span x-show="!submitting">Kirim Tiket</span>
+            <span x-show="submitting">Mengirim...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: API & TELEGRAM SETTINGS -->
+  <div x-show="showApiModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-zinc-900 p-6 shadow-2xl border border-slate-200 dark:border-zinc-800 space-y-4 text-xs">
+      <h3 class="text-base font-bold">Koneksi Google Apps Script Backend</h3>
+      <p class="text-slate-500">Masukkan URL Web App hasil deploy Google Apps Script Anda untuk menyinkronkan database Google Sheets & Google Drive secara real-time.</p>
+      <div>
+        <label class="block font-semibold mb-1">Google Apps Script Web App URL</label>
+        <input type="url" x-model="apiUrl" placeholder="https://script.google.com/macros/s/.../exec"
+          class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2.5" />
+      </div>
+      <div class="flex justify-end gap-2">
+        <button @click="showApiModal = false" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 font-semibold">Tutup</button>
+        <button @click="saveApiConfig()" class="px-4 py-2 rounded-xl bg-tealCard text-white font-semibold">Simpan & Muat Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALPINE.JS APPLICATION LOGIC -->
+  <script>
+    function helpdeskApp() {
+      return {
+        darkMode: false,
+        activeNav: 'requests',
+        detailTab: 'conversation',
+        loading: false,
+        submitting: false,
+        showNewModal: false,
+        showApiModal: false,
+        deferredPrompt: null,
+        apiUrl: localStorage.getItem('gas_api_url') || '',
+        currentUser: JSON.parse(localStorage.getItem('helpdesk_user') || 'null'),
+        loginForm: { rolePreset: 'Teknisi', nama: 'Antoine Cooper', divisi: 'IT Support' },
+        searchQuery: '',
+        filterCategory: '',
+        filterStatus: '',
+        exportFilterStatus: 'ALL',
+        chatInput: '',
+        selectedTicket: null,
+        tickets: [],
+        newTicket: {},
+        charts: {},
+
+        init() {
+          // PWA Service Worker & Install Prompt
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+          }
+          window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            this.deferredPrompt = e;
+          });
+
+          this.loadTickets();
+          this.$nextTick(() => lucide.createIcons());
+        },
+
+        get pageTitle() {
+          const map = {
+            requests: 'Support Requests',
+            dashboard: 'Analytics Overview',
+            kanban: 'Kanban Board',
+            reports: 'Reports & Export'
+          };
+          return map[this.activeNav] || 'Support Requests';
+        },
+
+        applyRolePreset() {
+          const presets = {
+            Teknisi: { nama: 'Antoine Cooper', divisi: 'IT Infrastructure' },
+            Admin: { nama: 'Michael Admin', divisi: 'IT Management' },
+            User: { nama: 'Charlotte Larue', divisi: 'Finance & Accounting' }
+          };
+          this.loginForm.nama = presets[this.loginForm.rolePreset].nama;
+          this.loginForm.divisi = presets[this.loginForm.rolePreset].divisi;
+        },
+
+        login() {
+          this.currentUser = {
+            nama: this.loginForm.nama,
+            divisi: this.loginForm.divisi,
+            role: this.loginForm.rolePreset,
+            avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(this.loginForm.nama)}&background=0F4C5C&color=fff`
+          };
+          localStorage.setItem('helpdesk_user', JSON.stringify(this.currentUser));
+          this.$nextTick(() => lucide.createIcons());
+        },
+
+        logout() {
+          localStorage.removeItem('helpdesk_user');
+          this.currentUser = null;
+        },
+
+        installPWA() {
+          if (!this.deferredPrompt) return;
+          this.deferredPrompt.prompt();
+          this.deferredPrompt = null;
+        },
+
+        saveApiConfig() {
+          localStorage.setItem('gas_api_url', this.apiUrl.trim());
+          this.showApiModal = false;
+          this.loadTickets();
+          Swal.fire({ icon: 'success', title: 'Konfigurasi Tersimpan', timer: 1500, showConfirmButton: false });
+        },
+
+        async loadTickets() {
+          this.loading = true;
+          if (this.apiUrl) {
+            try {
+              const res = await fetch(`${this.apiUrl}?action=getTickets`);
+              const data = await res.json();
+              if (data.status === 'success') {
+                this.tickets = data.tickets.filter(t => t.Status !== 'Archived');
+                if (this.tickets.length > 0 && !this.selectedTicket) {
+                  this.selectedTicket = this.tickets[0];
+                }
+                this.loading = false;
+                this.$nextTick(() => lucide.createIcons());
+                return;
+              }
+            } catch (err) {
+              console.error('Fallback ke data lokal:', err);
+            }
+          }
+
+          // Data Simulasi Bawaan (Jika belum menghubungkan GAS)
+          const savedLocal = localStorage.getItem('demo_tickets_v1');
+          if (savedLocal) {
+            this.tickets = JSON.parse(savedLocal);
+          } else {
+            this.tickets = [
+              {
+                Ticket_ID: 'T-874-01',
+                Timestamp: '2026-12-08T08:41:00',
+                Nama_Pelapor: 'Charlotte Larue',
+                Divisi: 'Finance',
+                Telegram_ID: '',
+                Kategori: 'Jaringan',
+                Urgensi: 'Critical',
+                Deskripsi: 'Kabel LAN meja kerja putus dan koneksi ERP terputus total. Butuh bantuan segera.',
+                Remote_App: 'AnyDesk',
+                Remote_ID: '849 201 442',
+                Lampiran_URL: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=400&q=80',
+                Status: 'In Progress',
+                Teknisi: 'Antoine Cooper',
+                Catatan_Perbaikan: '',
+                Rating: 0,
+                messages: [
+                  { sender: 'Antoine Cooper', text: 'Halo Charlotte! Teknisi kami menuju ke lokasi dalam 10 menit.', time: '08:43' },
+                  { sender: 'Charlotte Larue', text: 'Baik, terima kasih banyak!', time: '08:44' }
+                ],
+                logs: [
+                  { aktor: 'Charlotte Larue', aktivitas: 'Membuat tiket baru', waktu: '08:41' },
+                  { aktor: 'Antoine Cooper', aktivitas: 'Status diubah menjadi In Progress', waktu: '08:43' }
+                ]
+              },
+              {
+                Ticket_ID: 'T-874-04',
+                Timestamp: '2026-12-08T09:15:00',
+                Nama_Pelapor: 'Stephan Leel',
+                Divisi: 'Marketing',
+                Kategori: 'Software',
+                Urgensi: 'High',
+                Deskripsi: 'Aplikasi Adobe Creative Cloud crash setiap kali export video campaign.',
+                Remote_App: 'RustDesk',
+                Remote_ID: '551902883',
+                Lampiran_URL: '',
+                Status: 'Open',
+                Teknisi: '',
+                Catatan_Perbaikan: '',
+                Rating: 0,
+                messages: [],
+                logs: [{ aktor: 'Stephan Leel', aktivitas: 'Membuat tiket baru', waktu: '09:15' }]
+              },
+              {
+                Ticket_ID: 'T-874-07',
+                Timestamp: '2026-12-07T14:20:00',
+                Nama_Pelapor: 'Pauline Cadillon',
+                Divisi: 'HRD',
+                Kategori: 'Email',
+                Urgensi: 'Medium',
+                Deskripsi: 'Reset password email perusahaan dan konfigurasi Outlook di laptop baru.',
+                Remote_App: 'TeamViewer',
+                Remote_ID: '992104821',
+                Lampiran_URL: '',
+                Status: 'Resolved',
+                Teknisi: 'Antoine Cooper',
+                Catatan_Perbaikan: 'Password direset dan profil IMAP/SMTP Outlook sudah disinkronkan.',
+                Rating: 5,
+                messages: [
+                  { sender: 'Antoine Cooper', text: 'Silakan dicoba login kembali dengan password sementara.', time: '14:40' }
+                ],
+                logs: [
+                  { aktor: 'Pauline Cadillon', aktivitas: 'Membuat tiket baru', waktu: '14:20' },
+                  { aktor: 'Antoine Cooper', aktivitas: 'Tiket diselesaikan (Resolved)', waktu: '14:45' }
+                ]
+              }
+            ];
+            this.persistLocal();
+          }
+
+          if (this.tickets.length > 0 && !this.selectedTicket) {
+            this.selectedTicket = this.tickets[0];
+          }
+          this.loading = false;
+          this.$nextTick(() => lucide.createIcons());
+        },
+
+        persistLocal() {
+          localStorage.setItem('demo_tickets_v1', JSON.stringify(this.tickets));
+        },
+
+        get priorityTickets() {
+          return this.tickets.filter(t => ['Critical', 'High'].includes(t.Urgensi) && t.Status !== 'Resolved');
+        },
+
+        get inProgressTickets() {
+          return this.tickets.filter(t => t.Status === 'In Progress');
+        },
+
+        get openCount() {
+          return this.tickets.filter(t => t.Status === 'Open').length;
+        },
+
+        get avgRating() {
+          const rated = this.tickets.filter(t => Number(t.Rating) > 0);
+          if (!rated.length) return '5.0';
+          const sum = rated.reduce((a, b) => a + Number(b.Rating), 0);
+          return (sum / rated.length).toFixed(1);
+        },
+
+        get filteredTickets() {
+          return this.tickets.filter(t => {
+            const matchSearch = !this.searchQuery ||
+              t.Ticket_ID.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+              t.Deskripsi.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+              t.Nama_Pelapor.toLowerCase().includes(this.searchQuery.toLowerCase());
+            const matchCat = !this.filterCategory || t.Kategori === this.filterCategory;
+            const matchStat = !this.filterStatus || t.Status === this.filterStatus;
+            return matchSearch && matchCat && matchStat;
+          });
+        },
+
+        selectTicket(ticket) {
+          this.selectedTicket = ticket;
+          this.detailTab = 'conversation';
+          this.$nextTick(() => lucide.createIcons());
+        },
+
+        // PRD 4.3: 1-Click Remote Desktop URI Scheme
+        getRemoteUri(ticket) {
+          if (!ticket?.Remote_ID) return '#';
+          const cleanId = ticket.Remote_ID.replace(/\s+/g, '');
+          if (ticket.Remote_App === 'RustDesk') return `rustdesk://connection/new/${cleanId}`;
+          if (ticket.Remote_App === 'TeamViewer') return `teamviewer10://control?device=${cleanId}`;
+          return `anydesk:${cleanId}`;
+        },
+
+        openNewTicketModal() {
+          this.newTicket = {
+            Nama_Pelapor: this.currentUser?.nama || '',
+            Divisi: this.currentUser?.divisi || '',
+            Kategori: 'Hardware',
+            Urgensi: 'Medium',
+            Deskripsi: '',
+            Remote_App: 'AnyDesk',
+            Remote_ID: '',
+            Telegram_ID: '',
+            imageBase64: '',
+            imageName: ''
+          };
+          this.showNewModal = true;
+        },
+
+        handleFileUpload(event) {
+          const file = event.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            this.newTicket.imageBase64 = e.target.result;
+            this.newTicket.imageName = file.name;
+          };
+          reader.readAsDataURL(file);
+        },
+
+        async submitNewTicket() {
+          this.submitting = true;
+          const ticketId = 'T-' + Math.floor(100 + Math.random() * 900) + '-' + Math.floor(10 + Math.random() * 89);
+          const nowIso = new Date().toISOString();
+
+          const created = {
+            Ticket_ID: ticketId,
+            Timestamp: nowIso,
+            Nama_Pelapor: this.newTicket.Nama_Pelapor,
+            Divisi: this.newTicket.Divisi,
+            Telegram_ID: this.newTicket.Telegram_ID,
+            Kategori: this.newTicket.Kategori,
+            Urgensi: this.newTicket.Urgensi,
+            Deskripsi: this.newTicket.Deskripsi,
+            Remote_App: this.newTicket.Remote_App,
+            Remote_ID: this.newTicket.Remote_ID,
+            Lampiran_URL: this.newTicket.imageBase64 || '',
+            Status: 'Open',
+            Teknisi: '',
+            Catatan_Perbaikan: '',
+            Rating: 0,
+            messages: [],
+            logs: [{ aktor: this.newTicket.Nama_Pelapor, aktivitas: 'Membuat tiket baru', waktu: this.formatTime(nowIso) }]
+          };
+
+          if (this.apiUrl) {
+            try {
+              const res = await fetch(this.apiUrl, {
+                method: 'POST',
+                body: JSON.stringify({ action: 'createTicket', payload: { ...created, imageBase64: this.newTicket.imageBase64, imageName: this.newTicket.imageName } })
+              });
+              const data = await res.json();
+              if (data.lampiranUrl) created.Lampiran_URL = data.lampiranUrl;
+            } catch (e) { console.error(e); }
+          }
+
+          this.tickets.unshift(created);
+          this.persistLocal();
+          this.selectedTicket = created;
+          this.submitting = false;
+          this.showNewModal = false;
+
+          Swal.fire({
+            icon: 'success',
+            title: `Tiket #${ticketId} Terkirim!`,
+            text: 'Notifikasi telah diteruskan ke tim IT Support.',
+            timer: 2000,
+            showConfirmButton: false
+          });
+          this.$nextTick(() => lucide.createIcons());
+        },
+
+        async sendChatMessage() {
+          if (!this.chatInput.trim() || !this.selectedTicket) return;
+          const msg = {
+            sender: this.currentUser.nama,
+            text: this.chatInput.trim(),
+            time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+          };
+          if (!this.selectedTicket.messages) this.selectedTicket.messages = [];
+          this.selectedTicket.messages.push(msg);
+          this.chatInput = '';
+          this.persistLocal();
+
+          if (this.apiUrl) {
+            fetch(this.apiUrl, {
+              method: 'POST',
+              body: JSON.stringify({
+                action: 'addChat',
+                Ticket_ID: this.selectedTicket.Ticket_ID,
+                message: msg
+              })
+            }).catch(() => {});
+          }
+
+          this.$nextTick(() => {
+            const box = document.getElementById('chatContainer');
+            if (box) box.scrollTop = box.scrollHeight;
+          });
+        },
+
+        assignToMe() {
+          if (!this.selectedTicket) return;
+          this.selectedTicket.Teknisi = this.currentUser.nama;
+          this.selectedTicket.Status = 'In Progress';
+          this.updateTicketStatus();
+        },
+
+        async updateTicketStatus() {
+          if (!this.selectedTicket) return;
+          const logText = `Status diubah menjadi ${this.selectedTicket.Status}`;
+          if (!this.selectedTicket.logs) this.selectedTicket.logs = [];
+          this.selectedTicket.logs.push({
+            aktor: this.currentUser.nama,
+            aktivitas: logText,
+            waktu: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+          });
+          this.persistLocal();
+
+          if (this.apiUrl) {
+            fetch(this.apiUrl, {
+              method: 'POST',
+              body: JSON.stringify({
+                action: 'updateTicket',
+                ticket: this.selectedTicket,
+                aktor: this.currentUser.nama,
+                aktivitas: logText
+              })
+            }).catch(() => {});
+          }
+
+          Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: logText, timer: 1800, showConfirmButton: false });
+        },
+
+        saveTicketDetails() {
+          this.updateTicketStatus();
+        },
+
+        rateTicket(stars) {
+          if (!this.selectedTicket) return;
+          this.selectedTicket.Rating = stars;
+          this.persistLocal();
+          Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `Terima kasih atas rating ${stars}★`, timer: 1800, showConfirmButton: false });
+        },
+
+        archiveTicket() {
+          if (!this.selectedTicket) return;
+          this.selectedTicket.Status = 'Archived';
+          this.updateTicketStatus();
+          this.tickets = this.tickets.filter(t => t.Status !== 'Archived');
+          this.selectedTicket = this.tickets[0] || null;
+        },
+
+        // PRD 4.5: Export Excel via SheetJS
+        exportExcel() {
+          const rows = this.tickets
+            .filter(t => this.exportFilterStatus === 'ALL' || t.Status === this.exportFilterStatus)
+            .map(t => ({
+              Ticket_ID: t.Ticket_ID,
+              Waktu: t.Timestamp,
+              Pelapor: t.Nama_Pelapor,
+              Divisi: t.Divisi,
+              Kategori: t.Kategori,
+              Urgensi: t.Urgensi,
+              Deskripsi: t.Deskripsi,
+              Status: t.Status,
+              Teknisi: t.Teknisi,
+              Catatan_Perbaikan: t.Catatan_Perbaikan,
+              Rating: t.Rating
+            }));
+
+          const ws = XLSX.utils.json_to_sheet(rows);
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, ws, 'Laporan_Helpdesk');
+          XLSX.writeFile(wb, `Laporan_IT_Helpdesk_${new Date().toISOString().slice(0,10)}.xlsx`);
+        },
+
+        // PRD 4.5: Export PDF Resmi via jsPDF
+        exportPDF() {
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF();
+          doc.setFontSize(14);
+          doc.text('LAPORAN REKAPITULASI IT HELPDESK & TICKETING', 14, 18);
+          doc.setFontSize(9);
+          doc.text(`Dicetak pada: ${new Date().toLocaleString('id-ID')} | Oleh: ${this.currentUser.nama}`, 14, 24);
+
+          const body = this.tickets
+            .filter(t => this.exportFilterStatus === 'ALL' || t.Status === this.exportFilterStatus)
+            .map(t => [t.Ticket_ID, t.Nama_Pelapor, t.Kategori, t.Urgensi, t.Status, t.Teknisi || '-']);
+
+          doc.autoTable({
+            startY: 30,
+            head: [['ID Tiket', 'Pelapor', 'Kategori', 'Urgensi', 'Status', 'Teknisi']],
+            body: body
+          });
+          doc.save(`Laporan_IT_Helpdesk_${new Date().toISOString().slice(0,10)}.pdf`);
+        },
+
+        renderCharts() {
+          this.$nextTick(() => {
+            const ctxCat = document.getElementById('categoryChart');
+            const ctxStat = document.getElementById('statusChart');
+            if (!ctxCat || !ctxStat) return;
+
+            if (this.charts.cat) this.charts.cat.destroy();
+            if (this.charts.stat) this.charts.stat.destroy();
+
+            const categories = ['Hardware', 'Software', 'Jaringan', 'Email', 'Lainnya'];
+            const catCounts = categories.map(c => this.tickets.filter(t => t.Kategori === c).length);
+
+            this.charts.cat = new Chart(ctxCat, {
+              type: 'bar',
+              data: {
+                labels: categories,
+                datasets: [{ label: 'Jumlah Tiket', data: catCounts, backgroundColor: '#0F4C5C', borderRadius: 8 }]
+              },
+              options: { plugins: { legend: { display: false } } }
+            });
+
+            const statuses = ['Open', 'In Progress', 'Pending', 'Resolved'];
+            const statCounts = statuses.map(s => this.tickets.filter(t => t.Status === s).length);
+
+            this.charts.stat = new Chart(ctxStat, {
+              type: 'doughnut',
+              data: {
+                labels: statuses,
+                datasets: [{ data: statCounts, backgroundColor: ['#D95D67', '#D4B43B', '#64748B', '#0F4C5C'] }]
+              }
+            });
+          });
+        },
+
+        badgeUrgensi(u) {
+          if (u === 'Critical') return 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300';
+          if (u === 'High') return 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300';
+          if (u === 'Medium') return 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300';
+          return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300';
+        },
+
+        badgeStatus(s) {
+          if (s === 'Open') return 'bg-rose-100 text-rose-700';
+          if (s === 'In Progress') return 'bg-amber-100 text-amber-700';
+          if (s === 'Resolved') return 'bg-emerald-100 text-emerald-700';
+          return 'bg-slate-200 text-slate-700';
+        },
+
+        formatDateShort(iso) {
+          if (!iso) return '-';
+          return new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+        },
+
+        formatTime(iso) {
+          if (!iso) return '';
+          return new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        }
+      }
+    }
+  </script>
+</body>
+</html>
