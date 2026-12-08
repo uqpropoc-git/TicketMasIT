@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AnySupport — IT Helpdesk & Ticketing PWA</title>
+  <title>IT Helpdesk & Ticketing </title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#18191C" />
 
@@ -64,9 +64,9 @@
         <div>
           <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Pilih Role Demo / Akun</label>
           <select x-model="loginForm.rolePreset" @change="applyRolePreset()" class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3.5 py-2.5 text-sm">
-            <option value="Teknisi">IT Support / Teknisi (Antoine Cooper)</option>
-            <option value="Admin">Admin / IT Manager (Michael Admin)</option>
-            <option value="User">End User / Karyawan (Charlotte Larue)</option>
+            <option value="Teknisi">IT Support / Teknisi (Mas IT)</option>
+            <option value="Admin">Admin / IT Manager (Mas Admin)</option>
+            <option value="User">End User / Karyawan</option>
           </select>
         </div>
         <div>
@@ -81,6 +81,10 @@
           Masuk ke Workspace
         </button>
       </form>
+
+      <div class="mt-6 pt-4 border-t border-slate-200/70 dark:border-zinc-800 text-center text-[11px] text-slate-400">
+        &copy; <span x-text="currentYear"></span> IT Helpdesk. Created with ❤️ by UQ
+      </div>
     </div>
   </div>
 
@@ -92,10 +96,11 @@
       <div>
         <div class="flex items-center gap-3 px-2 mb-8">
           <div class="w-8 h-8 rounded-lg bg-white text-sidebar flex items-center justify-center font-extrabold text-lg">S</div>
-          <span class="text-white font-bold text-lg tracking-tight">any support</span>
+          <span class="text-white font-bold text-lg tracking-tight">IT Helpdesk</span>
         </div>
 
         <nav class="space-y-1.5">
+          <!-- Dashboard (Tersedia untuk semua role) -->
           <button @click="activeNav = 'dashboard'; renderCharts()"
             :class="activeNav === 'dashboard' ? 'bg-white/10 text-white font-semibold' : 'hover:bg-white/5 text-slate-400'"
             class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition">
@@ -103,35 +108,53 @@
             <span>Dashboard</span>
           </button>
 
-          <button @click="activeNav = 'requests'"
-            :class="activeNav === 'requests' ? 'bg-white/10 text-white font-semibold' : 'hover:bg-white/5 text-slate-400'"
-            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition">
-            <div class="flex items-center gap-3">
-              <i data-lucide="life-buoy" class="w-4 h-4"></i>
-              <span>Support Requests</span>
-            </div>
-            <span class="bg-coralCard text-white text-[11px] font-bold px-2 py-0.5 rounded-full" x-text="openCount"></span>
-          </button>
-
+          <!-- Kanban Board (Tersedia untuk semua role) -->
           <button @click="activeNav = 'kanban'"
             :class="activeNav === 'kanban' ? 'bg-white/10 text-white font-semibold' : 'hover:bg-white/5 text-slate-400'"
-            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition">
-            <i data-lucide="kanban" class="w-4 h-4"></i>
-            <span>Kanban Board</span>
+            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition">
+            <div class="flex items-center gap-3">
+              <i data-lucide="kanban" class="w-4 h-4"></i>
+              <span>Kaban Board</span>
+            </div>
+            <span class="bg-tealCard text-white text-[11px] font-bold px-2 py-0.5 rounded-full" x-text="tickets.length"></span>
           </button>
 
-          <button @click="activeNav = 'reports'"
-            :class="activeNav === 'reports' ? 'bg-white/10 text-white font-semibold' : 'hover:bg-white/5 text-slate-400'"
-            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition">
-            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-            <span>Reports & Export</span>
-          </button>
+          <!-- Menu Khusus Teknisi / Admin -->
+          <template x-if="isTeknisi">
+            <div class="space-y-1.5 pt-1">
+              <button @click="activeNav = 'requests'"
+                :class="activeNav === 'requests' ? 'bg-white/10 text-white font-semibold' : 'hover:bg-white/5 text-slate-400'"
+                class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition">
+                <div class="flex items-center gap-3">
+                  <i data-lucide="life-buoy" class="w-4 h-4"></i>
+                  <span>Support Requests</span>
+                </div>
+                <span class="bg-coralCard text-white text-[11px] font-bold px-2 py-0.5 rounded-full" x-text="openCount"></span>
+              </button>
 
-          <button @click="showApiModal = true"
-            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-400 hover:bg-white/5 transition">
-            <i data-lucide="settings" class="w-4 h-4"></i>
-            <span>API & Telegram Config</span>
-          </button>
+              <button @click="activeNav = 'reports'"
+                :class="activeNav === 'reports' ? 'bg-white/10 text-white font-semibold' : 'hover:bg-white/5 text-slate-400'"
+                class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                <span>Reports & Export</span>
+              </button>
+
+              <button @click="showApiModal = true"
+                class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-400 hover:bg-white/5 transition">
+                <i data-lucide="settings" class="w-4 h-4"></i>
+                <span>API & Telegram Config</span>
+              </button>
+            </div>
+          </template>
+
+          <!-- Menu Logout -->
+          <div class="pt-3 mt-3 border-t border-white/10">
+            <button @click="logout()"
+              class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 transition font-medium">
+              <i data-lucide="log-out" class="w-4 h-4"></i>
+              <span>Logout</span>
+            </button>
+          </div>
         </nav>
       </div>
 
@@ -158,6 +181,9 @@
       <header class="sticky top-0 z-20 flex items-center justify-between gap-4 bg-surface/90 dark:bg-zinc-950/90 backdrop-blur-md px-6 py-4 border-b border-slate-200/70 dark:border-zinc-800">
         <div class="flex items-center gap-3">
           <h2 class="text-xl font-bold tracking-tight" x-text="pageTitle"></h2>
+          <span x-show="!isTeknisi" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-medium bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300 px-2.5 py-0.5 rounded-full">
+            Monitoring Progres Tiket
+          </span>
           <span x-show="!apiUrl" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 px-2.5 py-0.5 rounded-full">
             Mode Simulasi Lokal
           </span>
@@ -180,7 +206,11 @@
             <i data-lucide="sun" x-show="darkMode" class="w-4 h-4"></i>
           </button>
 
-          <div @click="logout()" title="Klik untuk ganti akun" class="cursor-pointer flex items-center gap-2 pl-2 pr-3 py-1 rounded-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800">
+          <button @click="logout()" title="Logout dari sesi" class="p-2 rounded-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+
+          <div class="flex items-center gap-2 pl-2 pr-3 py-1 rounded-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800">
             <img :src="currentUser?.avatar" class="w-7 h-7 rounded-full object-cover" />
             <div class="hidden lg:block text-left">
               <p class="text-xs font-semibold leading-none" x-text="currentUser?.nama"></p>
@@ -190,8 +220,8 @@
         </div>
       </header>
 
-      <!-- VIEW 1: SUPPORT REQUESTS -->
-      <div x-show="activeNav === 'requests'" class="p-6 space-y-6">
+      <!-- VIEW 1: SUPPORT REQUESTS (Khusus Teknisi) -->
+      <div x-show="activeNav === 'requests' && isTeknisi" class="p-6 space-y-6 flex-1">
 
         <div>
           <div class="flex items-center justify-between mb-3">
@@ -342,7 +372,7 @@
       </div>
 
       <!-- VIEW 2: DASHBOARD ANALYTICS -->
-      <div x-show="activeNav === 'dashboard'" class="p-6 space-y-6">
+      <div x-show="activeNav === 'dashboard'" class="p-6 space-y-6 flex-1">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="rounded-2xl bg-white dark:bg-zinc-900 p-5 border border-slate-200/70 dark:border-zinc-800">
             <p class="text-xs text-slate-400 font-semibold uppercase">Total Tiket</p>
@@ -350,14 +380,14 @@
             <p class="text-[11px] text-teal-600 mt-1">Semua periode aktif</p>
           </div>
           <div class="rounded-2xl bg-white dark:bg-zinc-900 p-5 border border-slate-200/70 dark:border-zinc-800">
-            <p class="text-xs text-slate-400 font-semibold uppercase">Tiket Terbuka (Open)</p>
-            <p class="text-3xl font-bold mt-2 text-coralCard" x-text="openCount"></p>
-            <p class="text-[11px] text-slate-400 mt-1">Menunggu penanganan</p>
+            <p class="text-xs text-slate-400 font-semibold uppercase">Sedang Dikerjakan</p>
+            <p class="text-3xl font-bold mt-2 text-amber-500" x-text="inProgressTickets.length"></p>
+            <p class="text-[11px] text-slate-400 mt-1">Dalam proses perbaikan</p>
           </div>
           <div class="rounded-2xl bg-white dark:bg-zinc-900 p-5 border border-slate-200/70 dark:border-zinc-800">
-            <p class="text-xs text-slate-400 font-semibold uppercase">Rata-Rata Selesai (MTTR)</p>
-            <p class="text-3xl font-bold mt-2 text-tealCard dark:text-teal-400">1.8 Jam</p>
-            <p class="text-[11px] text-emerald-600 mt-1">Target SLA &lt; 4 Jam</p>
+            <p class="text-xs text-slate-400 font-semibold uppercase">Tiket Selesai (Resolved)</p>
+            <p class="text-3xl font-bold mt-2 text-emerald-600" x-text="tickets.filter(t => t.Status === 'Resolved').length"></p>
+            <p class="text-[11px] text-emerald-600 mt-1">Tuntas ditangani</p>
           </div>
           <div class="rounded-2xl bg-white dark:bg-zinc-900 p-5 border border-slate-200/70 dark:border-zinc-800">
             <p class="text-xs text-slate-400 font-semibold uppercase">Kepuasan User (CSAT)</p>
@@ -372,31 +402,70 @@
             <canvas id="categoryChart" height="200"></canvas>
           </div>
           <div class="rounded-2xl bg-white dark:bg-zinc-900 p-5 border border-slate-200/70 dark:border-zinc-800">
-            <h3 class="text-sm font-bold mb-4">Distribusi Status Tiket</h3>
+            <h3 class="text-sm font-bold mb-4">Progres & Distribusi Status Tiket</h3>
             <canvas id="statusChart" height="200"></canvas>
+          </div>
+        </div>
+
+        <!-- Ringkasan Progres Perbaikan untuk Non-Teknisi -->
+        <div x-show="!isTeknisi" class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-slate-200/70 dark:border-zinc-800 shadow-sm">
+          <h3 class="text-sm font-bold mb-4">Progres Perbaikan & Penanganan Tiket</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="text-[11px] uppercase text-slate-400 border-b border-slate-100 dark:border-zinc-800">
+                  <th class="pb-2.5 font-semibold">Tiket #</th>
+                  <th class="pb-2.5 font-semibold">Kendala</th>
+                  <th class="pb-2.5 font-semibold">Teknisi</th>
+                  <th class="pb-2.5 font-semibold">Status</th>
+                  <th class="pb-2.5 font-semibold">Catatan Penanganan</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-zinc-800 text-xs">
+                <template x-for="ticket in filteredTickets" :key="ticket.Ticket_ID">
+                  <tr @click="selectTicket(ticket)" class="cursor-pointer hover:bg-slate-50 dark:hover:bg-zinc-800/50 transition">
+                    <td class="py-3 font-mono font-semibold text-tealCard" x-text="'#' + ticket.Ticket_ID"></td>
+                    <td class="py-3">
+                      <p class="font-semibold line-clamp-1" x-text="ticket.Deskripsi"></p>
+                      <p class="text-[11px] text-slate-400" x-text="ticket.Nama_Pelapor + ' • ' + ticket.Kategori"></p>
+                    </td>
+                    <td class="py-3" x-text="ticket.Teknisi || 'Menunggu Teknisi'"></td>
+                    <td class="py-3">
+                      <span :class="badgeStatus(ticket.Status)" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold" x-text="ticket.Status"></span>
+                    </td>
+                    <td class="py-3 text-slate-500 line-clamp-1" x-text="ticket.Catatan_Perbaikan || 'Sedang dalam antrean / penanganan'"></td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
 
       <!-- VIEW 3: KANBAN BOARD -->
-      <div x-show="activeNav === 'kanban'" class="p-6">
+      <div x-show="activeNav === 'kanban'" class="p-6 flex-1">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <template x-for="col in ['Open', 'In Progress', 'Pending', 'Resolved']" :key="col">
             <div class="rounded-2xl bg-slate-100/80 dark:bg-zinc-900/80 p-3.5 border border-slate-200/60 dark:border-zinc-800">
               <div class="flex items-center justify-between mb-3 px-1">
                 <h4 class="text-xs font-bold uppercase tracking-wider" x-text="col"></h4>
                 <span class="text-xs font-bold bg-white dark:bg-zinc-800 px-2 py-0.5 rounded-full"
-                  x-text="tickets.filter(t => t.Status === col).length"></span>
+                  x-text="filteredTickets.filter(t => t.Status === col).length"></span>
               </div>
               <div class="space-y-3">
-                <template x-for="t in tickets.filter(t => t.Status === col)" :key="t.Ticket_ID">
+                <template x-for="t in filteredTickets.filter(t => t.Status === col)" :key="t.Ticket_ID">
                   <div @click="selectTicket(t)" class="cursor-pointer rounded-xl bg-white dark:bg-zinc-950 p-3.5 shadow-sm border border-slate-200/60 dark:border-zinc-800 hover:border-tealCard transition">
                     <div class="flex items-center justify-between mb-1.5">
                       <span class="font-mono text-[11px] font-bold text-tealCard" x-text="'#' + t.Ticket_ID"></span>
                       <span :class="badgeUrgensi(t.Urgensi)" class="px-2 py-0.5 rounded text-[10px] font-bold" x-text="t.Urgensi"></span>
                     </div>
-                    <p class="text-xs font-semibold mb-1 line-clamp-2" x-text="t.Deskripsi"></p>
-                    <p class="text-[11px] text-slate-400" x-text="t.Nama_Pelapor + ' • ' + t.Kategori"></p>
+                    <p class="text-xs font-semibold mb-1.5 line-clamp-2" x-text="t.Deskripsi"></p>
+                    <p class="text-[11px] text-slate-400 mb-2" x-text="t.Nama_Pelapor + ' • ' + t.Kategori"></p>
+                    <div class="pt-2 border-t border-slate-100 dark:border-zinc-800 text-[11px] flex items-center justify-between">
+                      <span class="text-slate-500 truncate" x-text="'Teknisi: ' + (t.Teknisi || 'Belum assign')"></span>
+                    </div>
+                    <p x-show="t.Catatan_Perbaikan" class="mt-1.5 text-[11px] text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/40 rounded-lg p-2 line-clamp-2"
+                      x-text="t.Catatan_Perbaikan"></p>
                   </div>
                 </template>
               </div>
@@ -405,8 +474,8 @@
         </div>
       </div>
 
-      <!-- VIEW 4: REPORTS & EXPORT -->
-      <div x-show="activeNav === 'reports'" class="p-6 space-y-5">
+      <!-- VIEW 4: REPORTS & EXPORT (Khusus Teknisi) -->
+      <div x-show="activeNav === 'reports' && isTeknisi" class="p-6 space-y-5 flex-1">
         <div class="rounded-2xl bg-white dark:bg-zinc-900 p-6 border border-slate-200/70 dark:border-zinc-800">
           <h3 class="text-base font-bold mb-1">Export Laporan Manajemen IT</h3>
           <p class="text-xs text-slate-500 mb-5">Unduh rekapitulasi tiket dalam format Excel (.xlsx) atau Dokumen Resmi PDF.</p>
@@ -430,6 +499,11 @@
           </div>
         </div>
       </div>
+
+      <!-- FOOTER BRANDING -->
+      <footer class="px-6 py-3 border-t border-slate-200/70 dark:border-zinc-800 text-center text-xs text-slate-500 dark:text-slate-400">
+        &copy; <span x-text="currentYear"></span> All Rights Reserved. Created with ❤️ by UQ
+      </footer>
     </main>
 
     <!-- COLUMN 3: RIGHT TICKET DETAIL & LIVE CHAT PANEL -->
@@ -486,7 +560,7 @@
                 <div>
                   <span class="text-slate-400 block">Status</span>
                   <select x-model="selectedTicket.Status" @change="updateTicketStatus()"
-                    :disabled="currentUser?.role === 'User'"
+                    :disabled="!isTeknisi"
                     class="mt-0.5 font-semibold rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-2 py-1 text-xs">
                     <option value="Open">Open</option>
                     <option value="In Progress">In Progress</option>
@@ -500,7 +574,12 @@
                 </div>
               </div>
 
-              <div x-show="selectedTicket.Remote_ID" class="pt-1">
+              <div x-show="selectedTicket.Catatan_Perbaikan" class="rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/60 p-2.5 text-[11px]">
+                <span class="font-bold text-amber-800 dark:text-amber-300 block mb-0.5">Progres / Catatan Penanganan:</span>
+                <span class="text-slate-700 dark:text-slate-300" x-text="selectedTicket.Catatan_Perbaikan"></span>
+              </div>
+
+              <div x-show="selectedTicket.Remote_ID && isTeknisi" class="pt-1">
                 <div class="flex items-center justify-between rounded-xl bg-tealCard/10 dark:bg-teal-900/30 border border-tealCard/20 p-2.5">
                   <div>
                     <p class="text-[10px] font-bold uppercase text-tealCard dark:text-teal-300" x-text="selectedTicket.Remote_App + ' ID: ' + selectedTicket.Remote_ID"></p>
@@ -571,19 +650,19 @@
             <div>
               <label class="block font-bold text-slate-500 mb-1">Teknisi Penanggung Jawab</label>
               <div class="flex gap-2">
-                <input type="text" x-model="selectedTicket.Teknisi" placeholder="Nama teknisi..."
+                <input type="text" x-model="selectedTicket.Teknisi" :disabled="!isTeknisi" placeholder="Nama teknisi..."
                   class="flex-1 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2" />
-                <button @click="assignToMe()" class="rounded-xl bg-slate-200 dark:bg-zinc-700 px-3 py-2 font-semibold">Ambil Tiket</button>
+                <button x-show="isTeknisi" @click="assignToMe()" class="rounded-xl bg-slate-200 dark:bg-zinc-700 px-3 py-2 font-semibold">Ambil Tiket</button>
               </div>
             </div>
 
             <div>
               <label class="block font-bold text-slate-500 mb-1">Catatan Penyelesaian (Resolution Notes)</label>
-              <textarea x-model="selectedTicket.Catatan_Perbaikan" rows="4" placeholder="Tuliskan langkah perbaikan yang dilakukan..."
+              <textarea x-model="selectedTicket.Catatan_Perbaikan" :disabled="!isTeknisi" rows="4" placeholder="Tuliskan langkah perbaikan yang dilakukan..."
                 class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 p-3"></textarea>
             </div>
 
-            <button @click="saveTicketDetails()" class="w-full rounded-xl bg-tealCard text-white font-semibold py-2.5 hover:opacity-90 transition">
+            <button x-show="isTeknisi" @click="saveTicketDetails()" class="w-full rounded-xl bg-tealCard text-white font-semibold py-2.5 hover:opacity-90 transition">
               Simpan Perubahan Tiket
             </button>
 
@@ -616,17 +695,19 @@
     <button @click="activeNav = 'dashboard'; renderCharts()" :class="activeNav === 'dashboard' ? 'text-white font-bold' : ''" class="flex flex-col items-center gap-1">
       <i data-lucide="layout-grid" class="w-4 h-4"></i> Dashboard
     </button>
-    <button @click="activeNav = 'requests'" :class="activeNav === 'requests' ? 'text-white font-bold' : ''" class="flex flex-col items-center gap-1">
-      <i data-lucide="life-buoy" class="w-4 h-4"></i> Tickets
+    <button @click="activeNav = 'kanban'" :class="activeNav === 'kanban' ? 'text-white font-bold' : ''" class="flex flex-col items-center gap-1">
+      <i data-lucide="kanban" class="w-4 h-4"></i> Kanban
     </button>
     <button @click="openNewTicketModal()" class="flex flex-col items-center gap-1 text-teal-400 font-bold">
       <i data-lucide="plus-circle" class="w-4 h-4"></i> Buat Tiket
     </button>
-    <button @click="activeNav = 'kanban'" :class="activeNav === 'kanban' ? 'text-white font-bold' : ''" class="flex flex-col items-center gap-1">
-      <i data-lucide="kanban" class="w-4 h-4"></i> Kanban
-    </button>
-    <button @click="activeNav = 'reports'" :class="activeNav === 'reports' ? 'text-white font-bold' : ''" class="flex flex-col items-center gap-1">
-      <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Export
+    <template x-if="isTeknisi">
+      <button @click="activeNav = 'requests'" :class="activeNav === 'requests' ? 'text-white font-bold' : ''" class="flex flex-col items-center gap-1">
+        <i data-lucide="life-buoy" class="w-4 h-4"></i> Requests
+      </button>
+    </template>
+    <button @click="logout()" class="flex flex-col items-center gap-1 text-rose-400">
+      <i data-lucide="log-out" class="w-4 h-4"></i> Logout
     </button>
   </nav>
 
@@ -741,13 +822,14 @@
     function helpdeskApp() {
       return {
         darkMode: false,
-        activeNav: 'requests',
+        activeNav: 'dashboard',
         detailTab: 'conversation',
         loading: false,
         submitting: false,
         showNewModal: false,
         showApiModal: false,
         deferredPrompt: null,
+        currentYear: new Date().getFullYear(),
         apiUrl: localStorage.getItem('gas_api_url') || '',
         currentUser: JSON.parse(localStorage.getItem('helpdesk_user') || 'null'),
         loginForm: { rolePreset: 'Teknisi', nama: 'Antoine Cooper', divisi: 'IT Infrastructure' },
@@ -770,18 +852,33 @@
             this.deferredPrompt = e;
           });
 
+          this.enforceRoleView();
           this.loadTickets();
-          this.$nextTick(() => lucide.createIcons());
+          this.$nextTick(() => {
+            lucide.createIcons();
+            if (this.activeNav === 'dashboard') this.renderCharts();
+          });
+        },
+
+        get isTeknisi() {
+          return this.currentUser?.role === 'Teknisi';
+        },
+
+        enforceRoleView() {
+          if (!this.currentUser) return;
+          if (!this.isTeknisi && !['dashboard', 'kanban'].includes(this.activeNav)) {
+            this.activeNav = 'dashboard';
+          }
         },
 
         get pageTitle() {
           const map = {
             requests: 'Support Requests',
-            dashboard: 'Analytics Overview',
+            dashboard: 'Dashboard Progres Tiket',
             kanban: 'Kanban Board',
             reports: 'Reports & Export'
           };
-          return map[this.activeNav] || 'Support Requests';
+          return map[this.activeNav] || 'Dashboard Progres Tiket';
         },
 
         applyRolePreset() {
@@ -802,12 +899,17 @@
             avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(this.loginForm.nama)}&background=0F4C5C&color=fff`
           };
           localStorage.setItem('helpdesk_user', JSON.stringify(this.currentUser));
-          this.$nextTick(() => lucide.createIcons());
+          this.activeNav = this.isTeknisi ? 'requests' : 'dashboard';
+          this.$nextTick(() => {
+            lucide.createIcons();
+            if (this.activeNav === 'dashboard') this.renderCharts();
+          });
         },
 
         logout() {
           localStorage.removeItem('helpdesk_user');
           this.currentUser = null;
+          this.activeNav = 'dashboard';
         },
 
         installPWA() {
@@ -860,7 +962,7 @@
                 Lampiran_URL: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=400&q=80',
                 Status: 'In Progress',
                 Teknisi: 'Antoine Cooper',
-                Catatan_Perbaikan: '',
+                Catatan_Perbaikan: 'Sedang pengecekan port switch dan penggantian patch cord.',
                 Rating: 0,
                 messages: [
                   { sender: 'Antoine Cooper', text: 'Halo Charlotte! Teknisi kami menuju ke lokasi dalam 10 menit.', time: '08:43' },
@@ -1079,14 +1181,14 @@
         },
 
         assignToMe() {
-          if (!this.selectedTicket) return;
+          if (!this.selectedTicket || !this.isTeknisi) return;
           this.selectedTicket.Teknisi = this.currentUser.nama;
           this.selectedTicket.Status = 'In Progress';
           this.updateTicketStatus();
         },
 
         async updateTicketStatus() {
-          if (!this.selectedTicket) return;
+          if (!this.selectedTicket || !this.isTeknisi) return;
           const logText = `Status diubah menjadi ${this.selectedTicket.Status}`;
           if (!this.selectedTicket.logs) this.selectedTicket.logs = [];
           this.selectedTicket.logs.push({
